@@ -26,14 +26,14 @@
   }
 }
 
-/* ==================== 1. PROGRESO DE LECTURA (GPU ONLY) ==================== */
+/* ==================== 1. PROGRESO DE LECTURA (COMPOSITOR 120Hz) ==================== */
 .reading-progress {
   transform-origin: left center;
-  transform: scaleX(var(--scroll-progress, 0));
+  transform: translateZ(0) scaleX(var(--scroll-progress, 0));
   will-change: transform;
 }
 
-/* ==================== 2. TITULAR CINÉTICO EN MÁSCARA ==================== */
+/* ==================== 2. TITULAR CINÉTICO EN MÁSCARA (120Hz) ==================== */
 .headline-mask {
   overflow: hidden;
   display: block;
@@ -42,70 +42,75 @@
 @keyframes maskSlideUp {
   from {
     opacity: 0;
-    transform: translateY(105%);
+    transform: translate3d(0, 100%, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .headline-mask > span {
   display: inline-block;
-  animation: maskSlideUp 0.85s var(--ease-cinematic) both;
+  animation: maskSlideUp 0.62s var(--ease-cinematic) both;
   animation-delay: var(--delay, 0ms);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
-/* ==================== 3. TRANSICIONES ENTRE VISTAS Y FILTROS ==================== */
-@keyframes viewBlurIn {
+/* ==================== 3. TRANSICIONES ENTRE VISTAS Y FILTROS (0 BLUR REPAINT) ==================== */
+@keyframes viewSmoothIn {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: scale(0.985) translateY(12px);
+    transform: translate3d(0, 10px, 0) scale(0.992);
   }
   to {
     opacity: 1;
-    filter: blur(0);
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .view-enter {
-  animation: viewBlurIn 0.55s var(--ease-cinematic) both;
+  animation: viewSmoothIn 0.38s var(--ease-cinematic) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 @keyframes cardFilterIn {
-  0% {
+  from {
     opacity: 0;
-    transform: translateY(18px) scale(0.975);
+    transform: translate3d(0, 14px, 0) scale(0.985);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .card-filter-enter {
-  animation: cardFilterIn 0.55s var(--ease-cinematic) both;
+  animation: cardFilterIn 0.42s var(--ease-cinematic) both;
   animation-delay: var(--stagger, 0ms);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 @keyframes photoCrossFade {
   from {
     opacity: 0;
-    transform: scale(1.03);
+    transform: translate3d(0, 0, 0) scale(1.025);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .photo-fade-in {
-  animation: photoCrossFade 0.45s var(--ease-cinematic) both;
+  animation: photoCrossFade 0.34s var(--ease-cinematic) both;
+  will-change: transform, opacity;
 }
 
-/* ==================== 4. ESCENARIO HERO 3D + BRILLO DIAGONAL ==================== */
+/* ==================== 4. ESCENARIO HERO 3D + BRILLO DIAGONAL (120Hz) ==================== */
 .stage-perspective {
   perspective: 1700px;
 }
@@ -113,16 +118,19 @@
 .stage-3d {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.9s var(--ease-cinematic), box-shadow 0.7s var(--ease-cinematic);
+  transition: transform 0.65s var(--ease-cinematic);
   will-change: transform;
+  backface-visibility: hidden;
+  contain: layout style paint;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .stage-3d {
-    transform: rotateY(var(--ry, -3.5deg)) rotateX(var(--rx, 2deg)) scale(0.992);
+    transform: translate3d(0, 0, 0) rotateY(var(--ry, -3deg)) rotateX(var(--rx, 1.8deg)) scale(0.994);
   }
   .stage-3d:hover {
-    transform: rotateY(var(--ry-hover, 0deg)) rotateX(var(--rx-hover, 0deg)) scale(1);
+    transform: translate3d(0, 0, 0) rotateY(var(--ry-hover, 0deg)) rotateX(var(--rx-hover, 0deg)) scale(1);
+    transition: transform 0.16s linear;
   }
 }
 
@@ -136,40 +144,49 @@
     rgba(255, 255, 255, 0.14) 46%,
     transparent 70%
   );
-  transform: translateX(-45%);
-  transition: transform 1.05s var(--ease-cinematic);
-}
-
-.stage-3d:hover .stage-sheen {
-  transform: translateX(45%);
-}
-
-/* ==================== 5. BENTO CARDS CON SPOTLIGHT MAGNÉTICO ==================== */
-.bento-card {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.48s var(--ease-cinematic), box-shadow 0.48s var(--ease-cinematic);
+  transform: translate3d(-45%, 0, 0);
+  transition: transform 0.8s var(--ease-cinematic);
   will-change: transform;
 }
 
+.stage-3d:hover .stage-sheen {
+  transform: translate3d(45%, 0, 0);
+}
+
+/* ==================== 5. BENTO CARDS CON SPOTLIGHT GPU (ZERO REPAINT 120Hz) ==================== */
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.36s var(--ease-cinematic);
+  will-change: transform;
+  backface-visibility: hidden;
+  contain: layout style paint;
+}
+
+/* El gradiente se rasteriza 1 sola vez y la GPU únicamente lo traslada con translate3d */
 .bento-card::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 480px;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
   background: radial-gradient(
-    340px circle at var(--mx, 50%) var(--my, 50%),
-    var(--glow, rgba(198, 155, 75, 0.14)),
-    transparent 70%
+    circle,
+    var(--glow, rgba(198, 155, 75, 0.14)) 0%,
+    transparent 68%
   );
-  transition: opacity 0.35s ease;
+  transform: translate3d(calc(var(--mx, 240px) - 240px), calc(var(--my, 240px) - 240px), 0);
+  transition: opacity 0.24s ease;
+  will-change: transform, opacity;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .bento-card:hover {
-    transform: translateY(-5px);
+    transform: translate3d(0, -4px, 0);
   }
   .bento-card:hover::before {
     opacity: 1;
@@ -177,39 +194,43 @@
 }
 
 .bento-arrow {
-  transform: rotate(-45deg);
-  transition: transform 0.45s var(--ease-cinematic), background-color 0.35s ease, color 0.35s ease;
+  transform: translateZ(0) rotate(-45deg);
+  transition: transform 0.34s var(--ease-cinematic), background-color 0.22s ease, color 0.22s ease;
+  will-change: transform;
 }
 
 .bento-card:hover .bento-arrow {
-  transform: rotate(0deg);
+  transform: translateZ(0) rotate(0deg);
 }
 
-/* ==================== 6. SCROLL REVEAL ESCALONADO ==================== */
+/* ==================== 6. SCROLL REVEAL ESCALONADO (120Hz) ==================== */
 .reveal-item {
   opacity: 0;
-  transform: translateY(22px) scale(0.985);
-  transition: opacity 0.72s var(--ease-cinematic), transform 0.72s var(--ease-cinematic);
+  transform: translate3d(0, 18px, 0) scale(0.99);
+  transition: opacity 0.56s var(--ease-cinematic), transform 0.56s var(--ease-cinematic);
   transition-delay: var(--stagger, 0ms);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .reveal-item.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* ==================== 7. MARQUESINA INFINITA ACCESIBLE ==================== */
+/* ==================== 7. MARQUESINA INFINITA 120Hz ==================== */
 @keyframes marqueeScroll {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .marquee-wrap {
   overflow: hidden;
+  contain: layout style paint;
   mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
 }
@@ -217,8 +238,9 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 30s linear infinite;
+  animation: marqueeScroll 28s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .marquee-wrap:hover .marquee-track,
@@ -227,7 +249,7 @@
   animation-play-state: paused;
 }
 
-/* ==================== 8. CTA SHIMMER SWEEP ==================== */
+/* ==================== 8. CTA SHIMMER SWEEP (120Hz) ==================== */
 .cta-shimmer {
   position: relative;
   overflow: hidden;
@@ -244,15 +266,16 @@
     rgba(255, 255, 255, 0.24) 48%,
     transparent 70%
   );
-  transform: translateX(-115%);
-  transition: transform 0.75s var(--ease-cinematic);
+  transform: translate3d(-115%, 0, 0);
+  transition: transform 0.58s var(--ease-cinematic);
+  will-change: transform;
 }
 
 .cta-shimmer:hover::after {
-  transform: translateX(115%);
+  transform: translate3d(115%, 0, 0);
 }
 
-/* ==================== 9. MODAL CINEMATOGRÁFICO ==================== */
+/* ==================== 9. MODAL CINEMATOGRÁFICO (120Hz) ==================== */
 @keyframes modalBackdropIn {
   from {
     opacity: 0;
@@ -265,20 +288,22 @@
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: scale(0.94) translateY(16px);
+    transform: translate3d(0, 14px, 0) scale(0.955);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .modal-backdrop-in {
-  animation: modalBackdropIn 0.28s ease-out both;
+  animation: modalBackdropIn 0.22s ease-out both;
 }
 
 .modal-card-in {
-  animation: modalPop 0.42s var(--ease-cinematic) both;
+  animation: modalPop 0.34s var(--ease-cinematic) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* ==================== 10. ACCESIBILIDAD OBLIGATORIA ==================== */

@@ -108,11 +108,11 @@ export function ProductShowcaseView({
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 rounded-full bg-white shadow-sm transition-[transform,opacity] duration-500"
+                className="pointer-events-none absolute top-0 left-0 rounded-full bg-white shadow-sm transition-[transform,opacity] duration-300 will-change-transform"
                 style={{
                   width: `${segPill.width}px`,
                   height: `${segPill.height}px`,
-                  transform: `translate(${segPill.x}px, ${segPill.y}px)`,
+                  transform: `translate3d(${segPill.x}px, ${segPill.y}px, 0)`,
                   opacity: segPill.visible ? 1 : 0,
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 }}

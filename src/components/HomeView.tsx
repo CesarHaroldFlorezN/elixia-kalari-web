@@ -134,7 +134,7 @@ export function HomeView({
 
         <div
           className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
-          style={{ animation: 'viewBlurIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 280ms both' }}
+          style={{ animation: 'viewSmoothIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 200ms both' }}
         >
           <button
             type="button"

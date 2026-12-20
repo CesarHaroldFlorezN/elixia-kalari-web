@@ -110,10 +110,10 @@ export function Navbar({ activeTab, onSelectTab, config }: NavbarProps) {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-xs transition-[transform,opacity] duration-500"
+            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-white shadow-xs transition-[transform,opacity] duration-300 will-change-transform"
             style={{
               width: `${pillStyle.width}px`,
-              transform: `translateX(${pillStyle.x}px)`,
+              transform: `translate3d(${pillStyle.x}px, 0, 0)`,
               opacity: pillStyle.visible ? 1 : 0,
               transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
             }}
