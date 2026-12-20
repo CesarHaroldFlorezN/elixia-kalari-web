@@ -1,303 +1,126 @@
 import { useEffect, useState } from 'react';
-import type {
-  ActiveTab,
-  BrandDivision,
-  BusinessConfig,
-  CatalogItem,
-  PresaleOrder,
-  TeachingCardConfig,
-} from './types';
-import {
-  DEFAULT_BUSINESS_CONFIG,
-  DEFAULT_TEACHING_CARD,
-  DIVISION_META,
-  STORAGE_KEYS,
-} from './config/siteConfig';
-import { createSampleLiriosOrder } from './data/catalog';
+import type { DecorSubcategory, PublicCatalogItem, PublicTab } from './types';
+import { PUBLIC_SITE_CONFIG, PUBLIC_TEACHING_CARD } from './config/siteConfig';
+import { getPublicCatalog } from './services/catalogService';
 import { Navbar } from './components/Navbar';
 import { HomeView } from './components/HomeView';
-import { CatalogDivisionView } from './components/CatalogDivisionView';
-import { OrderBuilderView } from './components/OrderBuilderView';
+import { ProductShowcaseView } from './components/ProductShowcaseView';
+import { ProductModal } from './components/ProductModal';
 import { TeachingCardView } from './components/TeachingCardView';
-import { ConfigView } from './components/ConfigView';
 
-function loadFromStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return { ...fallback, ...JSON.parse(raw) };
-  } catch {
-    return fallback;
-  }
-}
-
-function loadArrayFromStorage<T>(key: string, fallback: T[]): T[] {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function tabFromHash(): ActiveTab {
+function tabFromHash(): PublicTab {
   const hash = window.location.hash.replace('#', '').toLowerCase();
-  if (hash === 'tarjeta-docencia' || hash === 'tarjeta') return 'tarjeta';
-  if (hash === 'pedidos' || hash === 'ordenes') return 'pedidos';
+  if (hash === 'elixia' || hash === 'bienestar') return 'elixia';
   if (hash === 'decor' || hash === 'kalari-decor') return 'decor';
   if (hash === 'aprende' || hash === 'kalari-aprende') return 'aprende';
-  if (hash === 'elixia' || hash === 'bienestar') return 'elixia';
-  if (hash === 'config' || hash === 'configuracion') return 'config';
+  if (hash === 'docencia' || hash === 'tarjeta-docencia') return 'docencia';
   return 'inicio';
 }
 
-function buildNextOrderNumber(division: BrandDivision, existing: PresaleOrder[]): string {
-  const prefix = DIVISION_META[division].prefix;
-  const year = new Date().getFullYear();
-  const pattern = new RegExp(`^${prefix}-${year}-(\\d+)$`);
-  let maxSeq = 0;
-  existing.forEach((o) => {
-    const m = o.orderNumber.match(pattern);
-    if (m) {
-      maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
-    }
-  });
-  return `${prefix}-${year}-${String(maxSeq + 1).padStart(4, '0')}`;
-}
-
 export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>(tabFromHash);
-  const [config, setConfig] = useState<BusinessConfig>(() =>
-    loadFromStorage(STORAGE_KEYS.businessConfig, DEFAULT_BUSINESS_CONFIG),
-  );
-  const [teachingCard, setTeachingCard] = useState<TeachingCardConfig>(() =>
-    loadFromStorage(STORAGE_KEYS.teachingCard, DEFAULT_TEACHING_CARD),
-  );
-  const [orders, setOrders] = useState<PresaleOrder[]>(() =>
-    loadArrayFromStorage(STORAGE_KEYS.orders, [createSampleLiriosOrder()]),
-  );
-  const [orderDraft, setOrderDraft] = useState<PresaleOrder>(() => createSampleLiriosOrder());
+  const [activeTab, setActiveTab] = useState<PublicTab>(tabFromHash);
+  const [decorFilter, setDecorFilter] = useState<DecorSubcategory>('todos');
+  const [selectedProduct, setSelectedProduct] = useState<PublicCatalogItem | null>(null);
 
-  // Sincronización con hash para compartir enlaces directos (#tarjeta-docencia, #decor, #pedidos)
   useEffect(() => {
-    const onHashChange = () => setActiveTab(tabFromHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const onHash = () => setActiveTab(tabFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const navigate = (tab: ActiveTab) => {
+  const navigate = (tab: PublicTab, decorSub?: DecorSubcategory) => {
+    if (decorSub) setDecorFilter(decorSub);
     setActiveTab(tab);
-    const hashMap: Record<ActiveTab, string> = {
-      inicio: '#inicio',
-      elixia: '#elixia',
-      decor: '#decor',
-      aprende: '#aprende',
-      pedidos: '#pedidos',
-      tarjeta: '#tarjeta-docencia',
-      config: '#config',
-    };
-    window.history.replaceState(null, '', hashMap[tab]);
+    window.history.replaceState(null, '', `#${tab}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.businessConfig, JSON.stringify(config));
-  }, [config]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.teachingCard, JSON.stringify(teachingCard));
-  }, [teachingCard]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
-  }, [orders]);
-
-  const pendingConfigCount = [
-    config.whatsappNumber,
-    config.ruc,
-    config.instagram,
-    config.tiktok,
-    config.facebook,
-  ].filter((v) => !v.trim()).length;
-
-  const handleSaveOrder = (order: PresaleOrder) => {
-    setOrders((prev) => {
-      const exists = prev.some((o) => o.id === order.id);
-      if (exists) {
-        return prev.map((o) => (o.id === order.id ? order : o));
-      }
-      return [order, ...prev];
-    });
-  };
-
-  const handleDeleteOrder = (id: string) => {
-    setOrders((prev) => prev.filter((o) => o.id !== id));
-  };
-
-  const handleCreateNewOrder = (division: BrandDivision = 'decor') => {
-    const today = new Date().toISOString().slice(0, 10);
-    setOrderDraft({
-      id: `order-${Date.now()}`,
-      orderNumber: buildNextOrderNumber(division, orders),
-      division,
-      issueDate: today,
-      deliveryDate: '',
-      deliveryTime: '',
-      deliveryMode:
-        division === 'aprende' ? 'Virtual / Online' : 'Recojo en local (Jr. Pardo 330)',
-      customerName: '',
-      customerDoc: '',
-      customerPhone: '',
-      items: [
-        {
-          id: `item-${Date.now()}`,
-          name: '',
-          specifications: '',
-          quantity: 1,
-          unitPrice: 0,
-        },
-      ],
-      excludesList: [
-        'No incluye flores adicionales de otras especies (ej. girasoles) ni regalos no especificados.',
-        'El adelanto separa materiales e inicia elaboración; no es reembolsable una vez iniciado el trabajo.',
-      ],
-      customNotes: '',
-      depositAmount: 0,
-      depositDate: today,
-      paymentMethod: 'Yape',
-      operationRef: '',
-      status: 'Adelanto recibido',
-      sunatDocType: 'Pendiente emitir en SUNAT SOL',
-      sunatDocNumber: '',
-      createdAt: new Date().toISOString(),
-    });
-  };
-
-  const handleAddCatalogItemToOrder = (item: CatalogItem) => {
-    const today = new Date().toISOString().slice(0, 10);
-    setOrderDraft({
-      id: `order-${Date.now()}`,
-      orderNumber: buildNextOrderNumber(item.division, orders),
-      division: item.division,
-      issueDate: today,
-      deliveryDate: '',
-      deliveryTime: 'Por coordinar',
-      deliveryMode:
-        item.division === 'aprende'
-          ? 'Virtual / Online'
-          : 'Recojo en local (Jr. Pardo 330)',
-      customerName: '',
-      customerDoc: '',
-      customerPhone: '',
-      items: [
-        {
-          id: `line-${Date.now()}`,
-          name: item.name,
-          specifications: item.includes.join(' · '),
-          quantity: 1,
-          unitPrice: item.price,
-        },
-      ],
-      excludesList: [...item.excludes],
-      customNotes: '',
-      depositAmount: Math.round(item.price * 0.5 * 100) / 100,
-      depositDate: today,
-      paymentMethod: 'Yape',
-      operationRef: '',
-      status: 'Adelanto recibido',
-      sunatDocType: 'Pendiente emitir en SUNAT SOL',
-      sunatDocNumber: '',
-      createdAt: new Date().toISOString(),
-    });
-    navigate('pedidos');
-  };
+  const allItems = getPublicCatalog();
+  const featuredItems = [
+    allItems.find((i) => i.id === 'kd-lirios-7'),
+    allItems.find((i) => i.id === 'kd-disfraz-infantil'),
+    allItems.find((i) => i.id === 'ek-noni'),
+  ].filter((x): x is PublicCatalogItem => Boolean(x));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4]">
-      <Navbar
-        activeTab={activeTab}
-        onSelectTab={navigate}
-        config={config}
-        pendingConfigCount={pendingConfigCount}
-      />
+    <div className="flex min-h-screen flex-col bg-white text-[#1D1D1F]">
+      <Navbar activeTab={activeTab} onSelectTab={(tab) => navigate(tab)} config={PUBLIC_SITE_CONFIG} />
 
       <main className="flex-1">
         {activeTab === 'inicio' && (
           <HomeView
-            config={config}
+            config={PUBLIC_SITE_CONFIG}
+            featuredItems={featuredItems}
             onNavigate={navigate}
-            onLoadSampleOrder={() => {
-              setOrderDraft(createSampleLiriosOrder());
-              navigate('pedidos');
-            }}
-            ordersCount={orders.length}
+            onSelectProduct={setSelectedProduct}
           />
         )}
 
         {activeTab === 'elixia' && (
-          <CatalogDivisionView
+          <ProductShowcaseView
             division="elixia"
-            config={config}
-            onAddToOrder={handleAddCatalogItemToOrder}
+            items={getPublicCatalog('elixia')}
+            config={PUBLIC_SITE_CONFIG}
+            decorFilter="todos"
+            onChangeDecorFilter={setDecorFilter}
+            onSelectProduct={setSelectedProduct}
           />
         )}
 
         {activeTab === 'decor' && (
-          <CatalogDivisionView
+          <ProductShowcaseView
             division="decor"
-            config={config}
-            onAddToOrder={handleAddCatalogItemToOrder}
+            items={getPublicCatalog('decor')}
+            config={PUBLIC_SITE_CONFIG}
+            decorFilter={decorFilter}
+            onChangeDecorFilter={setDecorFilter}
+            onSelectProduct={setSelectedProduct}
           />
         )}
 
         {activeTab === 'aprende' && (
-          <CatalogDivisionView
+          <ProductShowcaseView
             division="aprende"
-            config={config}
-            onAddToOrder={handleAddCatalogItemToOrder}
-            onOpenTeachingCard={() => navigate('tarjeta')}
+            items={getPublicCatalog('aprende')}
+            config={PUBLIC_SITE_CONFIG}
+            decorFilter="todos"
+            onChangeDecorFilter={setDecorFilter}
+            onSelectProduct={setSelectedProduct}
+            onOpenTeachingCard={() => navigate('docencia')}
           />
         )}
 
-        {activeTab === 'pedidos' && (
-          <OrderBuilderView
-            config={config}
-            draft={orderDraft}
-            onChangeDraft={setOrderDraft}
-            orders={orders}
-            onSaveOrder={handleSaveOrder}
-            onDeleteOrder={handleDeleteOrder}
-            onCreateNewOrder={handleCreateNewOrder}
-          />
-        )}
-
-        {activeTab === 'tarjeta' && (
-          <TeachingCardView card={teachingCard} onChangeCard={setTeachingCard} />
-        )}
-
-        {activeTab === 'config' && <ConfigView config={config} onChangeConfig={setConfig} />}
+        {activeTab === 'docencia' && <TeachingCardView card={PUBLIC_TEACHING_CARD} />}
       </main>
 
-      <footer className="no-print border-t border-[#E5DFD3] bg-[#F4EFE6]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-[#5C615D] sm:flex-row sm:px-6">
-          <div>
-            <strong className="font-serif-editorial text-sm text-[#1C3A2E]">{config.parentBrand}</strong> ·{' '}
-            Kalari Decor · Kalari Aprende — {config.address}, {config.city}
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="button" onClick={() => navigate('pedidos')} className="hover:text-[#1C3A2E]">
-              Órdenes PDF
+      <footer className="border-t border-black/[0.06] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-[#86868B] sm:flex-row sm:px-6">
+          <p>
+            <strong className="font-medium text-[#1D1D1F]">{PUBLIC_SITE_CONFIG.parentBrand}</strong> · Kalari
+            Decor · Kalari Aprende — {PUBLIC_SITE_CONFIG.address}, San Ramón
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <button type="button" onClick={() => navigate('elixia')} className="hover:text-[#1D1D1F]">
+              Elixia & Kalari
             </button>
-            <button type="button" onClick={() => navigate('tarjeta')} className="hover:text-[#1C3A2E]">
-              Tarjeta Docencia
+            <button type="button" onClick={() => navigate('decor', 'todos')} className="hover:text-[#1D1D1F]">
+              Kalari Decor
             </button>
-            <button type="button" onClick={() => navigate('config')} className="hover:text-[#1C3A2E]">
-              Configuración
+            <button type="button" onClick={() => navigate('aprende')} className="hover:text-[#1D1D1F]">
+              Kalari Aprende
+            </button>
+            <button type="button" onClick={() => navigate('docencia')} className="hover:text-[#1D1D1F]">
+              Docencia
             </button>
           </div>
         </div>
       </footer>
+
+      <ProductModal
+        item={selectedProduct}
+        config={PUBLIC_SITE_CONFIG}
+        onClose={() => setSelectedProduct(null)}
+      />
     </div>
   );
 }

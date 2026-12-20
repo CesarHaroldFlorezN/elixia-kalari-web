@@ -1,339 +1,344 @@
 import {
   ArrowRight,
-  CheckCircle2,
+  ChevronRight,
   Clock,
-  FileText,
+  Flower2,
   GraduationCap,
-  IdCard,
   Leaf,
   MapPin,
-  Settings,
-  ShieldCheck,
-  Sparkles,
+  Package,
+  Shirt,
 } from 'lucide-react';
-import type { ActiveTab, BusinessConfig } from '../types';
-import { DIVISION_META } from '../config/siteConfig';
-import { BrandMark } from './BrandMark';
+import type { DecorSubcategory, PublicCatalogItem, PublicSiteConfig, PublicTab } from '../types';
+import { formatPEN } from '../utils/format';
+import { ProductVisual } from './ProductVisual';
 
 interface HomeViewProps {
-  config: BusinessConfig;
-  onNavigate: (tab: ActiveTab) => void;
-  onLoadSampleOrder: () => void;
-  ordersCount: number;
+  config: PublicSiteConfig;
+  featuredItems: PublicCatalogItem[];
+  onNavigate: (tab: PublicTab, decorSub?: DecorSubcategory) => void;
+  onSelectProduct: (item: PublicCatalogItem) => void;
 }
 
-export function HomeView({ config, onNavigate, onLoadSampleOrder, ordersCount }: HomeViewProps) {
-  const divisions: {
-    id: ActiveTab;
-    metaKey: 'elixia' | 'decor' | 'aprende';
-    highlights: string[];
-    ctaLabel: string;
-    icon: typeof Leaf;
+export function HomeView({
+  config,
+  featuredItems,
+  onNavigate,
+  onSelectProduct,
+}: HomeViewProps) {
+  const serviceDirectory: {
+    title: string;
+    brand: string;
+    subtitle: string;
+    icon: typeof Flower2;
+    action: () => void;
+    accent: string;
   }[] = [
     {
-      id: 'elixia',
-      metaKey: 'elixia',
-      highlights: [
-        'Zumo de noni artesanal (producto estrella)',
-        'Línea natural: Aceite Mágico, Raíz y Alivio, Shots y Gotas',
-        'Identidad orgánica, mística y elegante',
-      ],
-      ctaLabel: 'Explorar Bienestar',
+      title: 'Flores y Plantas Gigantes',
+      brand: 'Kalari Decor',
+      subtitle: 'Paquetes artesanales de lirios, girasoles y follaje escénico.',
+      icon: Flower2,
+      action: () => onNavigate('decor', 'flores-plantas'),
+      accent: '#8E3E35',
+    },
+    {
+      title: 'Alquiler de Disfraces',
+      brand: 'Kalari Decor',
+      subtitle: 'Modelos infantiles y adultos revisados, limpios y con reserva.',
+      icon: Shirt,
+      action: () => onNavigate('decor', 'disfraces'),
+      accent: '#9A6324',
+    },
+    {
+      title: 'Insumos y Materiales',
+      brand: 'Kalari Decor',
+      subtitle: 'Kits, tallos, bases y suministros para flores gigantes y manualidades.',
+      icon: Package,
+      action: () => onNavigate('decor', 'insumos'),
+      accent: '#5B5549',
+    },
+    {
+      title: 'Bienestar y Zumo de Noni',
+      brand: 'Elixia & Kalari',
+      subtitle: 'Zumo de noni artesanal y línea natural «Vuelve a nacer».',
       icon: Leaf,
+      action: () => onNavigate('elixia'),
+      accent: '#1C3A2E',
     },
     {
-      id: 'decor',
-      metaKey: 'decor',
-      highlights: [
-        'Flores y plantas gigantes artesanales (sets desde S/ 250)',
-        'Alquiler de disfraces infantiles y adultos',
-        'Venta de insumos para flores gigantes y manualidades',
-      ],
-      ctaLabel: 'Explorar Kalari Decor',
-      icon: Sparkles,
-    },
-    {
-      id: 'aprende',
-      metaKey: 'aprende',
-      highlights: [
-        'Excel Avanzado, Power Query, Power BI y Datos',
-        'Administración, Finanzas, Contabilidad y Sistemas',
-        'Talleres prácticos de flores gigantes y manualidades',
-      ],
-      ctaLabel: 'Explorar Kalari Aprende',
+      title: 'Clases y Talleres',
+      brand: 'Kalari Aprende',
+      subtitle: 'Excel, datos, finanzas, sistemas y talleres de flores gigantes.',
       icon: GraduationCap,
+      action: () => onNavigate('aprende'),
+      accent: '#1D3557',
     },
   ];
 
   return (
-    <div className="space-y-14 pb-16">
-      {/* HERO EDITORIAL */}
-      <section className="relative overflow-hidden border-b border-[#E5DFD3] bg-gradient-to-br from-[#162E24] via-[#1C3A2E] to-[#264A3B] text-[#FAF8F4]">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 25%, #C69B4B 0%, transparent 45%), radial-gradient(circle at 82% 75%, #D9B675 0%, transparent 40%)',
-          }}
-        />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-20">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#C69B4B]/45 bg-[#C69B4B]/15 px-3.5 py-1.5 text-xs font-medium text-[#F3DDA8]">
-              <MapPin className="h-3.5 w-3.5" />
-              {config.address} · {config.city}
-            </div>
+    <div className="bg-white">
+      {/* ================= HERO EDITORIAL ESTILO APPLE ================= */}
+      <section className="mx-auto max-w-5xl px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 sm:pb-24">
+        <p className="animate-fade-up text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase">
+          {config.address} · San Ramón, Chanchamayo
+        </p>
 
-            <div className="space-y-3">
-              <h1 className="font-serif-editorial text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                {config.parentBrand}
-                <span className="mt-1 block text-2xl font-normal text-[#E7C98A] italic sm:text-3xl">
-                  «{config.slogan}»
-                </span>
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[#E3E7E2] sm:text-base">
-                Un solo ecosistema en San Ramón que integra <strong>bienestar natural</strong>,{' '}
-                <strong>decoración artesanal de gran formato</strong> (flores y plantas gigantes, insumos y
-                alquiler de disfraces) y <strong>formación práctica</strong>.
-              </p>
-            </div>
+        <h1 className="animate-fade-up mt-4 text-5xl leading-[1.04] font-semibold tracking-tight text-[#1D1D1F] sm:text-7xl">
+          {config.parentBrand}.
+        </h1>
 
-            <div className="flex flex-wrap gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigate('decor')}
-                className="inline-flex items-center gap-2 rounded-full bg-[#C69B4B] px-5 py-3 text-sm font-semibold text-[#172820] shadow-md transition-transform hover:-translate-y-0.5 hover:bg-[#D5AB5B]"
-              >
-                Ver catálogo Kalari Decor
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onLoadSampleOrder}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
-              >
-                <FileText className="h-4 w-4 text-[#F3DDA8]" />
-                Generar Orden de Pedido PDF
-              </button>
-            </div>
-          </div>
+        <p className="animate-fade-up mx-auto mt-5 max-w-2xl text-lg leading-relaxed font-normal text-[#6E6E73] sm:text-2xl">
+          Bienestar natural, decoración de gran formato y aprendizaje práctico.{' '}
+          <span className="text-[#1D1D1F]">Simple, claro y hecho con detalle.</span>
+        </p>
 
-          {/* Panel lateral operativo */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-white/15 bg-white/8 p-6 backdrop-blur-md">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-wider text-[#F3DDA8] uppercase">
-                  Panel listo para trabajar
-                </span>
-                <span className="rounded-full bg-[#C69B4B]/20 px-2.5 py-0.5 text-[11px] font-medium text-[#F3DDA8]">
-                  {ordersCount} {ordersCount === 1 ? 'orden guardada' : 'órdenes guardadas'}
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  onClick={onLoadSampleOrder}
-                  className="group flex w-full items-start gap-3.5 rounded-2xl border border-white/12 bg-white/10 p-4 text-left transition-all hover:border-[#C69B4B]/60 hover:bg-white/15"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8E3E35] text-white">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-white">
-                        Generador de Preventa / Orden PDF
-                      </p>
-                      <ArrowRight className="h-4 w-4 text-[#F3DDA8] transition-transform group-hover:translate-x-1" />
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#D8E0DB]">
-                      Incluye plantilla lista del pedido de <strong>2 paquetes de 7 lirios (S/ 500 · adelanto S/ 250)</strong> con
-                      bloque anti-confusiones «NO incluye».
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tarjeta')}
-                  className="group flex w-full items-start gap-3.5 rounded-2xl border border-white/12 bg-white/10 p-4 text-left transition-all hover:border-[#C69B4B]/60 hover:bg-white/15"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#23395B] text-white">
-                    <IdCard className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-white">
-                        Tarjeta Personal de Docencia (César)
-                      </p>
-                      <ArrowRight className="h-4 w-4 text-[#F3DDA8] transition-transform group-hover:translate-x-1" />
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#D8E0DB]">
-                      Exclusiva de docencia: vista digital con botón Guardar Contacto (.vcf), QR y PDF listo para imprenta
-                      (9×5 cm y pliego A4).
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('config')}
-                  className="group flex w-full items-center justify-between rounded-2xl border border-dashed border-[#C69B4B]/45 bg-[#12261E]/60 px-4 py-3 text-left transition-colors hover:bg-[#12261E]"
-                >
-                  <span className="flex items-center gap-2.5 text-xs font-medium text-[#EFE6D2]">
-                    <Settings className="h-4 w-4 text-[#C69B4B]" />
-                    Completar WhatsApp, Instagram, TikTok, Facebook y RUC cuando estén listos
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#C69B4B]" />
-                </button>
-              </div>
-            </div>
-          </div>
+        <div className="animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => onNavigate('decor', 'todos')}
+            className="inline-flex items-center gap-2 rounded-full bg-[#1D1D1F] px-7 py-3.5 text-sm font-medium text-white transition-all hover:scale-[1.02] hover:bg-black"
+          >
+            Explorar Kalari Decor
+            <ArrowRight className="h-4 w-4" />
+          </button>
+          <a
+            href="#catalogo-marcas"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-7 py-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
+          >
+            Ver nuestras 3 marcas
+          </a>
         </div>
       </section>
 
-      {/* LAS 3 MARCAS DEL ECOSISTEMA */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-semibold tracking-widest text-[#8E3E35] uppercase">
-              Arquitectura de marca
+      {/* ================= BENTO GRID — LAS 3 MARCAS CLARAMENTE SEPARADAS ================= */}
+      <section id="catalogo-marcas" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+        <div className="grid gap-5 md:grid-cols-12">
+          {/* Tarjeta protagonista oscura: Kalari Decor */}
+          <button
+            type="button"
+            onClick={() => onNavigate('decor', 'todos')}
+            className="group relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#141416] p-8 text-left text-white transition-transform duration-500 hover:-translate-y-1 sm:p-11 md:col-span-12"
+          >
+            <div
+              className="pointer-events-none absolute inset-0 opacity-35 transition-opacity duration-700 group-hover:opacity-50"
+              style={{
+                background:
+                  'radial-gradient(circle at 82% 30%, #A9554A 0%, transparent 45%), radial-gradient(circle at 20% 90%, #C69B4B 0%, transparent 40%)',
+              }}
+            />
+            <div className="relative flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-white/12 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#F3DDA8] uppercase backdrop-blur-md">
+                Kalari Decor
+              </span>
+              <span className="text-xs text-white/65">
+                Flores & Plantas Gigantes · Disfraces · Insumos
+              </span>
+            </div>
+
+            <div className="relative mt-12 max-w-2xl">
+              <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
+                Decoración artesanal que transforma cualquier espacio.
+              </h2>
+              <p className="mt-3 text-sm text-white/75 sm:text-base">
+                Paquetes de lirios y girasoles gigantes, plantas decorativas, alquiler de disfraces e insumos
+                listos para crear.
+              </p>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#F3DDA8]">
+                Ver catálogo completo de Kalari Decor
+                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </div>
+          </button>
+
+          {/* Tarjeta 2: Elixia & Kalari */}
+          <button
+            type="button"
+            onClick={() => onNavigate('elixia')}
+            className="group relative flex min-h-[330px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#F2F6F3] p-8 text-left transition-transform duration-500 hover:-translate-y-1 sm:p-10 md:col-span-6"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1C3A2E]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#1C3A2E] uppercase">
+                <Leaf className="h-3.5 w-3.5" />
+                Elixia & Kalari
+              </span>
+              <h2 className="font-editorial mt-5 text-4xl font-semibold tracking-tight text-[#1C3A2E] sm:text-5xl">
+                «{config.slogan}»
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#42524A]">
+                Zumo de noni artesanal y nuestra línea natural de bienestar, creados con cuidado y pureza.
+              </p>
+            </div>
+            <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1C3A2E]">
+              Explorar bienestar
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
-            <h2 className="font-serif-editorial mt-1 text-3xl font-bold text-[#1C3A2E] sm:text-4xl">
-              Tres marcas, un mismo estándar de claridad
+          </button>
+
+          {/* Tarjeta 3: Kalari Aprende */}
+          <button
+            type="button"
+            onClick={() => onNavigate('aprende')}
+            className="group relative flex min-h-[330px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#F2F5FA] p-8 text-left transition-transform duration-500 hover:-translate-y-1 sm:p-10 md:col-span-6"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1D3557]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#1D3557] uppercase">
+                <GraduationCap className="h-3.5 w-3.5" />
+                Kalari Aprende
+              </span>
+              <h2 className="mt-5 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+                Clases y talleres prácticos.
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#525D6D]">
+                Asesoría en Excel, Power BI, Finanzas y Sistemas, además de talleres presenciales de flores gigantes.
+              </p>
+            </div>
+            <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D3557]">
+              Explorar cursos y talleres
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* ================= DIRECTORIO ULTRA-CLARO DE LOS 5 SERVICIOS ================= */}
+      <section className="bg-[#F5F5F7] py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#86868B] uppercase">
+              Catálogos y servicios
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+              Elige exactamente lo que buscas.
             </h2>
           </div>
-          <p className="max-w-md text-sm text-[#5C615D]">
-            Cada división cuenta con su propio catálogo transparente («qué incluye» y «qué no incluye») conectado al
-            generador de constancias PDF.
-          </p>
-        </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {divisions.map((div) => {
-            const meta = DIVISION_META[div.metaKey];
-            return (
-              <article
-                key={div.id}
-                className="flex flex-col justify-between rounded-3xl border border-[#E5DFD3] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div>
-                  <div className="mb-4 flex items-center justify-between">
-                    <BrandMark division={div.metaKey} className="h-12 w-12" />
-                    <span
-                      className={`rounded-full px-3 py-1 text-[11px] font-semibold ${meta.badgeBg} ${meta.badgeText}`}
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {serviceDirectory.map((svc) => {
+              const Icon = svc.icon;
+              return (
+                <button
+                  key={svc.title}
+                  type="button"
+                  onClick={svc.action}
+                  className="group flex flex-col justify-between rounded-[24px] bg-white p-6 text-left shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                >
+                  <div>
+                    <div
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5F5F7] transition-colors group-hover:bg-[#1D1D1F] group-hover:text-white"
+                      style={{ color: svc.accent }}
                     >
-                      Serie {meta.prefix}-2026
-                    </span>
+                      <Icon className="h-5 w-5 stroke-[1.75]" />
+                    </div>
+                    <p className="mt-4 text-[10px] font-semibold tracking-wider text-[#86868B] uppercase">
+                      {svc.brand}
+                    </p>
+                    <h3 className="mt-1 text-base font-semibold tracking-tight text-[#1D1D1F]">
+                      {svc.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#6E6E73]">{svc.subtitle}</p>
                   </div>
 
-                  <h3 className="font-serif-editorial text-2xl font-bold text-[#1F2421]">
-                    {meta.name}
-                  </h3>
-                  <p className="mt-1 text-xs font-semibold tracking-wide text-[#8E7342] uppercase">
-                    {meta.tagline}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#525854]">{meta.description}</p>
-
-                  <ul className="mt-5 space-y-2.5 border-t border-[#F0EAE0] pt-4">
-                    {div.highlights.map((h) => (
-                      <li key={h} className="flex items-start gap-2 text-xs text-[#3A403C]">
-                        <CheckCircle2
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                          style={{ color: meta.primaryHex }}
-                        />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate(div.id)}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-92"
-                  style={{ backgroundColor: meta.primaryHex }}
-                >
-                  {div.ctaLabel}
-                  <ArrowRight className="h-4 w-4" />
+                  <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F]">
+                    Entrar
+                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </button>
-              </article>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* TRANSPARENCIA EN PREVENTAS Y LOCAL */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-[#E5DFD3] bg-[#F5F0E6] p-7 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#8E3E35]">
-              <ShieldCheck className="h-4 w-4" />
-              Ventas sin malentendidos
-            </div>
-            <h3 className="font-serif-editorial mt-3 text-2xl font-bold text-[#1C3A2E] sm:text-3xl">
-              Por qué cada pedido lleva Orden de Reserva en PDF
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#4C524E]">
-              Cada adelanto queda respaldado por escrito con el detalle exacto de cantidades, materiales, qué{' '}
-              <strong>no incluye</strong>, monto recibido y saldo pendiente, más la leyenda legal que lo diferencia de
-              la Boleta o Factura Electrónica emitida en SUNAT SOL.
+      {/* ================= VITRINA DESTACADA CON STOCK VISIBLE ================= */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#86868B] uppercase">
+              Destacados con disponibilidad
             </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {[
-                { step: '01', title: 'Detallas el paquete', desc: 'Ej. 2×7 lirios = 14 lirios, 14 palos y 2 follajes.' },
-                { step: '02', title: 'Aclaras exclusiones', desc: 'Se marca visible qué no incluye (sin supuestos regalos).' },
-                { step: '03', title: 'PDF + «Conforme»', desc: 'Envías PDF y resumen por WhatsApp antes de producir.' },
-              ].map((s) => (
-                <div key={s.step} className="rounded-2xl border border-[#E5DFD3] bg-white p-4">
-                  <span className="font-mono-code text-xs font-semibold text-[#C69B4B]">{s.step}</span>
-                  <p className="mt-1 text-xs font-bold text-[#1F2421]">{s.title}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#5C615D]">{s.desc}</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+              Transparencia desde el primer vistazo.
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('decor', 'todos')}
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#1D1D1F] hover:opacity-70"
+          >
+            Ver todo Kalari Decor
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectProduct(item)}
+              className="group overflow-hidden rounded-[28px] bg-[#F5F5F7] text-left transition-all duration-500 hover:-translate-y-1 hover:shadow-lg"
+            >
+              <ProductVisual item={item} className="aspect-[4/3] w-full" />
+              <div className="p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#424245]">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        item.status === 'Disponible' ? 'bg-emerald-500' : 'bg-amber-500'
+                      }`}
+                    />
+                    {item.stockAvailable !== null && item.stockAvailable > 0
+                      ? `${item.stockAvailable} disponibles`
+                      : item.stockLabel}
+                  </span>
+                  <span className="text-sm font-semibold text-[#1D1D1F]">{formatPEN(item.price)}</span>
                 </div>
-              ))}
-            </div>
+                <h3 className="mt-2.5 text-lg font-semibold tracking-tight text-[#1D1D1F]">
+                  {item.name}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6E6E73]">{item.subtitle}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= VISÍTANOS ================= */}
+      <section id="visitanos" className="border-t border-black/[0.06] bg-[#F5F5F7] py-20">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase">
+            Tienda física y atención
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+            {config.address}, San Ramón.
+          </h2>
+          <p className="mt-2 text-sm text-[#6E6E73]">{config.city}</p>
+
+          <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-6 rounded-full bg-white px-7 py-4 text-xs font-medium text-[#424245] shadow-2xs">
+            <span className="inline-flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[#1D1D1F]" />
+              {config.schedule}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#1D1D1F]" />
+              Recojo de pedidos, alquileres, insumos y clases
+            </span>
           </div>
 
-          <div className="flex flex-col justify-between rounded-3xl border border-[#E5DFD3] bg-white p-7 lg:col-span-5">
-            <div>
-              <span className="text-xs font-semibold tracking-widest text-[#1C3A2E] uppercase">
-                Nuestro espacio físico
-              </span>
-              <h3 className="font-serif-editorial mt-1 text-2xl font-bold text-[#1F2421]">
-                {config.address}, San Ramón
-              </h3>
-              <p className="mt-2 text-sm text-[#525854]">{config.city}</p>
-
-              <div className="mt-5 space-y-3 border-t border-[#F0EAE0] pt-4 text-xs text-[#3F4541]">
-                <div className="flex items-center gap-2.5">
-                  <Clock className="h-4 w-4 text-[#C69B4B]" />
-                  <span>{config.schedule}</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-[#C69B4B]" />
-                  <span>Recojo de pedidos, alquiler de disfraces, venta de insumos y clases presenciales</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-2xl bg-[#FAF8F4] p-4">
-              <p className="text-[11px] font-semibold tracking-wide text-[#706B60] uppercase">
-                Canales digitales
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1 text-[#3F4541]">
-                  WhatsApp: {config.whatsappNumber ? config.whatsappDisplay : 'Por activar'}
-                </span>
-                <span className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1 text-[#3F4541]">
-                  IG: {config.instagram || 'Por crear'}
-                </span>
-                <span className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1 text-[#3F4541]">
-                  TikTok: {config.tiktok || 'Por crear'}
-                </span>
-                <span className="rounded-full border border-[#E5DFD3] bg-white px-3 py-1 text-[#3F4541]">
-                  FB: {config.facebook || 'Por crear'}
-                </span>
-              </div>
-            </div>
+          <div className="mt-7 flex flex-wrap justify-center gap-2 text-xs text-[#6E6E73]">
+            <span className="rounded-full bg-white px-4 py-1.5">
+              WhatsApp: {config.whatsappNumber ? config.whatsappDisplay : 'Próximamente'}
+            </span>
+            <span className="rounded-full bg-white px-4 py-1.5">
+              Instagram: {config.instagram || 'Próximamente'}
+            </span>
+            <span className="rounded-full bg-white px-4 py-1.5">
+              TikTok: {config.tiktok || 'Próximamente'}
+            </span>
+            <span className="rounded-full bg-white px-4 py-1.5">
+              Facebook: {config.facebook || 'Próximamente'}
+            </span>
           </div>
         </div>
       </section>

@@ -2,30 +2,33 @@
 
 @layer base {
   :root {
-    --font-display: 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    --font-editorial: 'Cormorant Garamond', Georgia, serif;
   }
 
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, .font-serif-editorial {
-    font-family: var(--font-display);
-  }
-
-  .font-mono-code {
-    font-family: var(--font-mono);
+  .font-editorial {
+    font-family: var(--font-editorial);
   }
 }
 
-@media print {
-  .no-print {
-    display: none !important;
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
-  body {
-    background: #ffffff !important;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
+
+.animate-fade-up {
+  animation: fadeUpSoft 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

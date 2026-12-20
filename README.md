@@ -1,28 +1,25 @@
-# Elixia & Kalari — Plataforma Web, Órdenes de Pedido PDF y Tarjeta de Docencia
+# Elixia & Kalari — Web Pública (Fase 1)
 
-Aplicación web del ecosistema **Elixia & Kalari** (Jr. Pardo 330, San Ramón, Chanchamayo — Junín, Perú).
+Vitrina pública minimalista estilo Apple para el ecosistema **Elixia & Kalari** en Jr. Pardo 330, San Ramón, Chanchamayo.
 
-## Marcas integradas
+## Arquitectura segura por separación
 
-1. **Elixia & Kalari** *(Bienestar · «Vuelve a nacer»)* — Zumo de noni y línea botánica natural.
-2. **Kalari Decor** — Flores y plantas gigantes artesanales, alquiler de disfraces y venta de insumos.
-3. **Kalari Aprende** — Clases particulares, asesorías académicas y talleres prácticos.
+- **Esta app (`elixia-kalari-web`, repo público):** 100% vitrina pública estática sin datos privados, sin costos, sin clientes y sin herramientas administrativas expuestas.
+  - **Elixia & Kalari:** Bienestar natural y zumo de noni (*«Vuelve a nacer»*).
+  - **Kalari Decor:** Flores y plantas gigantes, alquiler de disfraces e insumos.
+  - **Kalari Aprende:** Clases particulares, asesorías y talleres.
+  - **Tarjeta Digital de Docencia (`#docencia`):** Exclusivamente docencia para QR.
+- **App privada separada (`elixia-kalari-admin`, repo privado aparte):** Inventario privado con stock real y switch `Visible en Web: SÍ / NO`, generador de Órdenes de Pedido PDF y tarjetas de imprenta 9×5 cm.
 
-## Módulos operativos incluidos
+## Cómo agregar tus fotos reales
 
-- **Catálogo transparente por división:** Cada producto/paquete especifica explícitamente **Qué incluye** y **Qué NO incluye**, con carga directa en un clic hacia el generador de órdenes.
-- **Generador de Órdenes de Pedido / Preventa PDF (`#pedidos`):**
-  - Correlativos automáticos por división (`KD-`, `KA-`, `EK-`).
-  - Plantilla precargada del caso real de **2 paquetes de 7 lirios gigantes (S/ 500 · Adelanto S/ 250 · Saldo S/ 250)**.
-  - Bloque destacado anti-confusiones (**NO incluye / Condiciones**).
-  - Cálculo de adelanto, porcentaje pagado, saldo pendiente, QR de confirmación y pie legal SUNAT (*Documento de control interno — No válido como comprobante de pago SUNAT*).
-  - Descarga vectorial en PDF (`jsPDF`), mensaje listo para WhatsApp e historial con exportación a CSV (Excel) y JSON.
-- **Tarjeta Personal de Docencia (`#tarjeta-docencia`):**
-  - Enfocada exclusivamente en docencia (César Harold Flórez Nieto · Kalari Aprende).
-  - Tarjeta digital móvil con QR y descarga de contacto `.vcf`.
-  - Arte listo para imprenta en PDF: individual **90 × 50 mm** (anverso/reverso con marcas de corte) y **pliego A4 de 10 tarjetas**.
-- **Panel de Configuración (`#config`):**
-  - Permite completar WhatsApp comercial, RUC, Instagram, TikTok, Facebook y URL pública cuando se activen, con exportación de snippet para `src/config/siteConfig.ts`.
+1. Copia tus fotos (`.jpg`, `.png` o `.webp`) en `public/fotos/`:
+   - `public/fotos/elixia/`
+   - `public/fotos/decor-flores/`
+   - `public/fotos/decor-disfraces/`
+   - `public/fotos/decor-insumos/`
+   - `public/fotos/aprende/`
+2. En `src/data/catalog.ts`, agrega las rutas en `images: ['./fotos/decor-flores/mi-foto.jpg']` (o exporta `catalog.ts` desde tu app privada `elixia-kalari-admin`).
 
 ## Comandos
 
@@ -31,8 +28,3 @@ npm install
 npm run dev
 npm run build
 ```
-
-## Dónde editar tus datos definitivos
-
-- Datos del negocio y redes: `src/config/siteConfig.ts`
-- Catálogo y precios: `src/data/catalog.ts`

@@ -2,32 +2,22 @@ export type BrandDivision = 'elixia' | 'decor' | 'aprende';
 
 export type DecorSubcategory = 'todos' | 'flores-plantas' | 'disfraces' | 'insumos';
 
-export type PaymentMethod = 'Yape' | 'Plin' | 'Efectivo' | 'Transferencia bancaria' | 'Por definir';
+export type PublicTab = 'inicio' | 'elixia' | 'decor' | 'aprende' | 'docencia';
 
-export type OrderStatus = 'Adelanto recibido' | 'Pagado completo' | 'Entregado' | 'Cotización' | 'Anulado';
-
-export type SunatDocType = 'Pendiente emitir en SUNAT SOL' | 'Boleta Electrónica' | 'Factura Electrónica' | 'No requiere aún';
-
-export type ActiveTab = 'inicio' | 'elixia' | 'decor' | 'aprende' | 'pedidos' | 'tarjeta' | 'config';
-
-export interface BusinessConfig {
+export interface PublicSiteConfig {
   parentBrand: string;
   slogan: string;
   address: string;
   city: string;
-  whatsappNumber: string; // formato internacional sin +, ej. 51999999999
+  schedule: string;
+  whatsappNumber: string; // formato 519XXXXXXXX (vacío mientras se activa el número comercial)
   whatsappDisplay: string;
-  ruc: string;
-  businessLegalName: string;
   instagram: string;
   tiktok: string;
   facebook: string;
-  websiteUrl: string;
-  schedule: string;
-  ordersPin: string;
 }
 
-export interface CatalogItem {
+export interface PublicCatalogItem {
   id: string;
   division: BrandDivision;
   subcategory?: Exclude<DecorSubcategory, 'todos'>;
@@ -35,47 +25,18 @@ export interface CatalogItem {
   subtitle: string;
   price: number;
   priceNote?: string;
-  isReferencePrice?: boolean;
   status: 'Disponible' | 'Bajo pedido' | 'Próximamente';
+  /** Cantidad de stock visible al cliente (null si prefieres no mostrar número exacto) */
+  stockAvailable: number | null;
+  stockLabel: string;
   includes: string[];
   excludes: string[];
   accentTag?: string;
-  visualTone: 'emerald' | 'terracotta' | 'gold' | 'indigo' | 'sage' | 'rose';
+  /** Rutas dentro de public/fotos/... — soporta múltiples fotos por producto */
+  images: string[];
 }
 
-export interface OrderLineItem {
-  id: string;
-  name: string;
-  specifications: string; // qué incluye exactamente (especie, tallos, follaje, colores)
-  quantity: number;
-  unitPrice: number;
-}
-
-export interface PresaleOrder {
-  id: string;
-  orderNumber: string; // KD-2026-0001, KA-2026-0001, EK-2026-0001
-  division: BrandDivision;
-  issueDate: string; // YYYY-MM-DD
-  deliveryDate: string; // YYYY-MM-DD
-  deliveryTime: string;
-  deliveryMode: 'Recojo en local (Jr. Pardo 330)' | 'Delivery / Envío coordinado' | 'Virtual / Online';
-  customerName: string;
-  customerDoc: string; // DNI o RUC
-  customerPhone: string;
-  items: OrderLineItem[];
-  excludesList: string[];
-  customNotes: string;
-  depositAmount: number;
-  depositDate: string;
-  paymentMethod: PaymentMethod;
-  operationRef: string;
-  status: OrderStatus;
-  sunatDocType: SunatDocType;
-  sunatDocNumber: string;
-  createdAt: string;
-}
-
-export interface TeachingCardConfig {
+export interface PublicTeachingCard {
   fullName: string;
   roleTitle: string;
   brandTag: string;
@@ -87,6 +48,4 @@ export interface TeachingCardConfig {
   email: string;
   location: string;
   schedule: string;
-  qrTargetUrl: string;
-  theme: 'indigo-gold' | 'ivory-classic';
 }
