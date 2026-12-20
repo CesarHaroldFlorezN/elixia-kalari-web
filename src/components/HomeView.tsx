@@ -1,15 +1,23 @@
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   ArrowRight,
-  ChevronRight,
   Clock,
   Flower2,
   GraduationCap,
   Leaf,
   MapPin,
   Package,
+  Pause,
+  Play,
   Shirt,
 } from 'lucide-react';
 import type { DecorSubcategory, PublicCatalogItem, PublicSiteConfig, PublicTab } from '../types';
+import {
+  handleSpotlightMove,
+  useScrollReveal,
+  useStage3DRef,
+} from '../hooks/useMotionEffects';
 import { formatPEN } from '../utils/format';
 import { ProductVisual } from './ProductVisual';
 
@@ -20,12 +28,27 @@ interface HomeViewProps {
   onSelectProduct: (item: PublicCatalogItem) => void;
 }
 
+const MARQUEE_TAGS = [
+  'Flores Gigantes Artesanales',
+  'Plantas Escénicas',
+  'Alquiler de Disfraces',
+  'Venta de Insumos',
+  'Zumo de Noni · Vuelve a nacer',
+  'Kalari Aprende · Clases y Talleres',
+  'Jr. Pardo 330 · San Ramón',
+];
+
 export function HomeView({
   config,
   featuredItems,
   onNavigate,
   onSelectProduct,
 }: HomeViewProps) {
+  const [marqueePaused, setMarqueePaused] = useState(false);
+  const { stageRef, onMouseMove: onStageMove, onMouseLeave: onStageLeave } = useStage3DRef();
+
+  useScrollReveal('home');
+
   const serviceDirectory: {
     title: string;
     brand: string;
@@ -33,6 +56,7 @@ export function HomeView({
     icon: typeof Flower2;
     action: () => void;
     accent: string;
+    glow: string;
   }[] = [
     {
       title: 'Flores y Plantas Gigantes',
@@ -41,6 +65,7 @@ export function HomeView({
       icon: Flower2,
       action: () => onNavigate('decor', 'flores-plantas'),
       accent: '#8E3E35',
+      glow: 'rgba(142, 62, 53, 0.14)',
     },
     {
       title: 'Alquiler de Disfraces',
@@ -49,6 +74,7 @@ export function HomeView({
       icon: Shirt,
       action: () => onNavigate('decor', 'disfraces'),
       accent: '#9A6324',
+      glow: 'rgba(198, 155, 75, 0.16)',
     },
     {
       title: 'Insumos y Materiales',
@@ -57,6 +83,7 @@ export function HomeView({
       icon: Package,
       action: () => onNavigate('decor', 'insumos'),
       accent: '#5B5549',
+      glow: 'rgba(91, 85, 73, 0.13)',
     },
     {
       title: 'Bienestar y Zumo de Noni',
@@ -65,6 +92,7 @@ export function HomeView({
       icon: Leaf,
       action: () => onNavigate('elixia'),
       accent: '#1C3A2E',
+      glow: 'rgba(28, 58, 46, 0.14)',
     },
     {
       title: 'Clases y Talleres',
@@ -73,138 +101,234 @@ export function HomeView({
       icon: GraduationCap,
       action: () => onNavigate('aprende'),
       accent: '#1D3557',
+      glow: 'rgba(29, 53, 87, 0.14)',
     },
   ];
 
   return (
     <div className="bg-white">
-      {/* ================= HERO EDITORIAL ESTILO APPLE ================= */}
-      <section className="mx-auto max-w-5xl px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 sm:pb-24">
-        <p className="animate-fade-up text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase">
-          {config.address} · San Ramón, Chanchamayo
+      {/* ================= HERO CINÉTICO ESTILO APPLE ================= */}
+      <section className="mx-auto max-w-5xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20">
+        <p
+          className="headline-mask text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase"
+        >
+          <span style={{ '--delay': '40ms' } as CSSProperties}>
+            {config.address} · San Ramón, Chanchamayo
+          </span>
         </p>
 
-        <h1 className="animate-fade-up mt-4 text-5xl leading-[1.04] font-semibold tracking-tight text-[#1D1D1F] sm:text-7xl">
-          {config.parentBrand}.
+        <h1 className="mt-4 text-5xl leading-[1.04] font-semibold tracking-tight text-[#1D1D1F] sm:text-7xl">
+          <span className="headline-mask">
+            <span style={{ '--delay': '120ms' } as CSSProperties}>{config.parentBrand}.</span>
+          </span>
         </h1>
 
-        <p className="animate-fade-up mx-auto mt-5 max-w-2xl text-lg leading-relaxed font-normal text-[#6E6E73] sm:text-2xl">
-          Bienestar natural, decoración de gran formato y aprendizaje práctico.{' '}
-          <span className="text-[#1D1D1F]">Simple, claro y hecho con detalle.</span>
+        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed font-normal text-[#6E6E73] sm:text-2xl">
+          <span className="headline-mask">
+            <span style={{ '--delay': '220ms' } as CSSProperties}>
+              Bienestar natural, decoración de gran formato y aprendizaje práctico.{' '}
+              <strong className="font-medium text-[#1D1D1F]">Simple, claro y hecho con detalle.</strong>
+            </span>
+          </span>
         </p>
 
-        <div className="animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3.5">
+        <div
+          className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+          style={{ animation: 'viewBlurIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 280ms both' }}
+        >
           <button
             type="button"
             onClick={() => onNavigate('decor', 'todos')}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1D1D1F] px-7 py-3.5 text-sm font-medium text-white transition-all hover:scale-[1.02] hover:bg-black"
+            className="cta-shimmer inline-flex items-center gap-2 rounded-full bg-[#1D1D1F] px-7 py-3.5 text-sm font-medium text-white shadow-sm transition-transform duration-300 hover:scale-[1.03] hover:bg-black"
           >
             Explorar Kalari Decor
             <ArrowRight className="h-4 w-4" />
           </button>
           <a
             href="#catalogo-marcas"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-7 py-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#E8E8ED]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-7 py-3.5 text-sm font-medium text-[#1D1D1F] transition-all duration-300 hover:bg-[#E8E8ED]"
           >
             Ver nuestras 3 marcas
           </a>
         </div>
       </section>
 
-      {/* ================= BENTO GRID — LAS 3 MARCAS CLARAMENTE SEPARADAS ================= */}
-      <section id="catalogo-marcas" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className="grid gap-5 md:grid-cols-12">
-          {/* Tarjeta protagonista oscura: Kalari Decor */}
-          <button
-            type="button"
-            onClick={() => onNavigate('decor', 'todos')}
-            className="group relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#141416] p-8 text-left text-white transition-transform duration-500 hover:-translate-y-1 sm:p-11 md:col-span-12"
-          >
+      {/* ================= BENTO GRID CON ESCENARIO 3D + SPOTLIGHT MAGNÉTICO ================= */}
+      <section id="catalogo-marcas" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <div className="grid gap-6 md:grid-cols-12">
+          {/* Escenario Hero 3D con brillo diagonal (Kalari Decor) */}
+          <div className="stage-perspective relative md:col-span-12">
+            {/* Halo difuminado sutil detrás del escenario */}
             <div
-              className="pointer-events-none absolute inset-0 opacity-35 transition-opacity duration-700 group-hover:opacity-50"
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 rounded-[40px] opacity-35 blur-2xl"
               style={{
                 background:
-                  'radial-gradient(circle at 82% 30%, #A9554A 0%, transparent 45%), radial-gradient(circle at 20% 90%, #C69B4B 0%, transparent 40%)',
+                  'radial-gradient(circle at 75% 30%, rgba(142,62,53,0.28), transparent 55%), radial-gradient(circle at 25% 80%, rgba(198,155,75,0.25), transparent 50%)',
               }}
             />
-            <div className="relative flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/12 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#F3DDA8] uppercase backdrop-blur-md">
-                Kalari Decor
-              </span>
-              <span className="text-xs text-white/65">
-                Flores & Plantas Gigantes · Disfraces · Insumos
-              </span>
-            </div>
 
-            <div className="relative mt-12 max-w-2xl">
-              <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
-                Decoración artesanal que transforma cualquier espacio.
-              </h2>
-              <p className="mt-3 text-sm text-white/75 sm:text-base">
-                Paquetes de lirios y girasoles gigantes, plantas decorativas, alquiler de disfraces e insumos
-                listos para crear.
-              </p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#F3DDA8]">
-                Ver catálogo completo de Kalari Decor
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </span>
-            </div>
-          </button>
+            <button
+              ref={stageRef}
+              type="button"
+              onClick={() => onNavigate('decor', 'todos')}
+              onMouseMove={onStageMove}
+              onMouseLeave={onStageLeave}
+              style={{ '--glow': 'rgba(243, 221, 168, 0.16)' } as CSSProperties}
+              className="stage-3d bento-card group relative flex min-h-[370px] w-full flex-col justify-between overflow-hidden rounded-[32px] bg-[#141416] p-8 text-left text-white shadow-xl sm:p-11"
+            >
+              <div className="stage-sheen" aria-hidden="true" />
+              <div
+                className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-700 group-hover:opacity-55"
+                style={{
+                  background:
+                    'radial-gradient(circle at 82% 28%, #A9554A 0%, transparent 45%), radial-gradient(circle at 18% 92%, #C69B4B 0%, transparent 40%)',
+                }}
+              />
 
-          {/* Tarjeta 2: Elixia & Kalari */}
+              <div className="relative z-10 flex w-full items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-white/12 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#F3DDA8] uppercase backdrop-blur-md">
+                    Kalari Decor
+                  </span>
+                  <span className="text-xs text-white/70">
+                    Flores & Plantas Gigantes · Disfraces · Insumos
+                  </span>
+                </div>
+                <span className="bento-arrow flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white group-hover:bg-[#F3DDA8] group-hover:text-[#141416]">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+
+              <div className="relative z-10 mt-12 max-w-2xl">
+                <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
+                  Decoración artesanal que transforma cualquier espacio.
+                </h2>
+                <p className="mt-3 text-sm text-white/75 sm:text-base">
+                  Paquetes de lirios y girasoles gigantes, plantas decorativas, alquiler de disfraces e insumos
+                  listos para crear.
+                </p>
+                <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#F3DDA8]">
+                  Entrar al catálogo de Kalari Decor
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* Tarjeta 2: Elixia & Kalari con spotlight magnético */}
           <button
             type="button"
             onClick={() => onNavigate('elixia')}
-            className="group relative flex min-h-[330px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#F2F6F3] p-8 text-left transition-transform duration-500 hover:-translate-y-1 sm:p-10 md:col-span-6"
+            onMouseMove={handleSpotlightMove}
+            style={
+              {
+                '--glow': 'rgba(28, 58, 46, 0.14)',
+                '--stagger': '60ms',
+              } as CSSProperties
+            }
+            className="bento-card reveal-item group flex min-h-[320px] flex-col justify-between rounded-[32px] border border-black/[0.04] bg-[#F2F6F3] p-8 text-left sm:p-10 md:col-span-6"
           >
-            <div>
+            <div className="relative z-10 flex w-full items-start justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1C3A2E]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#1C3A2E] uppercase">
                 <Leaf className="h-3.5 w-3.5" />
                 Elixia & Kalari
               </span>
-              <h2 className="font-editorial mt-5 text-4xl font-semibold tracking-tight text-[#1C3A2E] sm:text-5xl">
+              <span className="bento-arrow flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1C3A2E] shadow-2xs group-hover:bg-[#1C3A2E] group-hover:text-white">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </div>
+
+            <div className="relative z-10 mt-6">
+              <h2 className="font-editorial text-4xl font-semibold tracking-tight text-[#1C3A2E] sm:text-5xl">
                 «{config.slogan}»
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-[#42524A]">
                 Zumo de noni artesanal y nuestra línea natural de bienestar, creados con cuidado y pureza.
               </p>
+              <span className="mt-7 inline-block text-sm font-semibold text-[#1C3A2E]">
+                Explorar bienestar
+              </span>
             </div>
-            <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1C3A2E]">
-              Explorar bienestar
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </span>
           </button>
 
-          {/* Tarjeta 3: Kalari Aprende */}
+          {/* Tarjeta 3: Kalari Aprende con spotlight magnético */}
           <button
             type="button"
             onClick={() => onNavigate('aprende')}
-            className="group relative flex min-h-[330px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#F2F5FA] p-8 text-left transition-transform duration-500 hover:-translate-y-1 sm:p-10 md:col-span-6"
+            onMouseMove={handleSpotlightMove}
+            style={
+              {
+                '--glow': 'rgba(29, 53, 87, 0.14)',
+                '--stagger': '160ms',
+              } as CSSProperties
+            }
+            className="bento-card reveal-item group flex min-h-[320px] flex-col justify-between rounded-[32px] border border-black/[0.04] bg-[#F2F5FA] p-8 text-left sm:p-10 md:col-span-6"
           >
-            <div>
+            <div className="relative z-10 flex w-full items-start justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1D3557]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#1D3557] uppercase">
                 <GraduationCap className="h-3.5 w-3.5" />
                 Kalari Aprende
               </span>
-              <h2 className="mt-5 text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
+              <span className="bento-arrow flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1D3557] shadow-2xs group-hover:bg-[#1D3557] group-hover:text-white">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </div>
+
+            <div className="relative z-10 mt-6">
+              <h2 className="text-3xl font-semibold tracking-tight text-[#1D1D1F] sm:text-4xl">
                 Clases y talleres prácticos.
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-[#525D6D]">
                 Asesoría en Excel, Power BI, Finanzas y Sistemas, además de talleres presenciales de flores gigantes.
               </p>
+              <span className="mt-7 inline-block text-sm font-semibold text-[#1D3557]">
+                Explorar cursos y talleres
+              </span>
             </div>
-            <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D3557]">
-              Explorar cursos y talleres
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </span>
           </button>
         </div>
       </section>
 
-      {/* ================= DIRECTORIO ULTRA-CLARO DE LOS 5 SERVICIOS ================= */}
+      {/* ================= MARQUESINA INFINITA ACCESIBLE ================= */}
+      <section className="border-y border-black/[0.06] bg-white py-5">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <div className={`marquee-wrap flex-1 ${marqueePaused ? 'is-paused' : ''}`}>
+            <div className="marquee-track">
+              {[0, 1].map((copyIdx) => (
+                <div
+                  key={copyIdx}
+                  aria-hidden={copyIdx === 1}
+                  className="flex shrink-0 items-center gap-6 pr-6"
+                >
+                  {MARQUEE_TAGS.map((tag) => (
+                    <span
+                      key={`${copyIdx}-${tag}`}
+                      className="inline-flex items-center gap-6 text-xs font-medium tracking-wide text-[#5C5C60] whitespace-nowrap"
+                    >
+                      <span>{tag}</span>
+                      <span className="h-1 w-1 rounded-full bg-[#C69B4B]" />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMarqueePaused((p) => !p)}
+            aria-label={marqueePaused ? 'Reanudar cinta informativa' : 'Pausar cinta informativa'}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/10 bg-[#F5F5F7] text-[#424245] transition-colors hover:bg-[#1D1D1F] hover:text-white"
+          >
+            {marqueePaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+          </button>
+        </div>
+      </section>
+
+      {/* ================= DIRECTORIO DE LOS 5 SERVICIOS (STAGGER + SPOTLIGHT) ================= */}
       <section className="bg-[#F5F5F7] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="max-w-xl">
+          <div className="reveal-item max-w-xl">
             <p className="text-xs font-semibold tracking-[0.18em] text-[#86868B] uppercase">
               Catálogos y servicios
             </p>
@@ -214,21 +338,33 @@ export function HomeView({
           </div>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {serviceDirectory.map((svc) => {
+            {serviceDirectory.map((svc, idx) => {
               const Icon = svc.icon;
               return (
                 <button
                   key={svc.title}
                   type="button"
                   onClick={svc.action}
-                  className="group flex flex-col justify-between rounded-[24px] bg-white p-6 text-left shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                  onMouseMove={handleSpotlightMove}
+                  style={
+                    {
+                      '--glow': svc.glow,
+                      '--stagger': `${idx * 85}ms`,
+                    } as CSSProperties
+                  }
+                  className="bento-card reveal-item group flex flex-col justify-between rounded-[24px] border border-black/[0.04] bg-white p-6 text-left shadow-2xs hover:shadow-md"
                 >
-                  <div>
-                    <div
-                      className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5F5F7] transition-colors group-hover:bg-[#1D1D1F] group-hover:text-white"
-                      style={{ color: svc.accent }}
-                    >
-                      <Icon className="h-5 w-5 stroke-[1.75]" />
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between">
+                      <div
+                        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5F5F7] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#1D1D1F] group-hover:text-white"
+                        style={{ color: svc.accent }}
+                      >
+                        <Icon className="h-5 w-5 stroke-[1.75]" />
+                      </div>
+                      <span className="bento-arrow flex h-7 w-7 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F] group-hover:bg-[#1D1D1F] group-hover:text-white">
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
                     </div>
                     <p className="mt-4 text-[10px] font-semibold tracking-wider text-[#86868B] uppercase">
                       {svc.brand}
@@ -239,9 +375,8 @@ export function HomeView({
                     <p className="mt-2 text-xs leading-relaxed text-[#6E6E73]">{svc.subtitle}</p>
                   </div>
 
-                  <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F]">
-                    Entrar
-                    <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <span className="relative z-10 mt-5 text-xs font-semibold text-[#1D1D1F]">
+                    Explorar
                   </span>
                 </button>
               );
@@ -252,7 +387,7 @@ export function HomeView({
 
       {/* ================= VITRINA DESTACADA CON STOCK VISIBLE ================= */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="reveal-item flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold tracking-[0.18em] text-[#86868B] uppercase">
               Destacados con disponibilidad
@@ -264,23 +399,30 @@ export function HomeView({
           <button
             type="button"
             onClick={() => onNavigate('decor', 'todos')}
-            className="inline-flex items-center gap-1 text-sm font-medium text-[#1D1D1F] hover:opacity-70"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D1D1F] transition-opacity hover:opacity-70"
           >
             Ver todo Kalari Decor
-            <ChevronRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredItems.map((item) => (
+          {featuredItems.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               onClick={() => onSelectProduct(item)}
-              className="group overflow-hidden rounded-[28px] bg-[#F5F5F7] text-left transition-all duration-500 hover:-translate-y-1 hover:shadow-lg"
+              onMouseMove={handleSpotlightMove}
+              style={
+                {
+                  '--glow': 'rgba(198, 155, 75, 0.14)',
+                  '--stagger': `${idx * 100}ms`,
+                } as CSSProperties
+              }
+              className="bento-card reveal-item group overflow-hidden rounded-[28px] border border-black/[0.04] bg-[#F5F5F7] text-left hover:shadow-xl"
             >
               <ProductVisual item={item} className="aspect-[4/3] w-full" />
-              <div className="p-6">
+              <div className="relative z-10 p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#424245]">
                     <span
@@ -294,9 +436,14 @@ export function HomeView({
                   </span>
                   <span className="text-sm font-semibold text-[#1D1D1F]">{formatPEN(item.price)}</span>
                 </div>
-                <h3 className="mt-2.5 text-lg font-semibold tracking-tight text-[#1D1D1F]">
-                  {item.name}
-                </h3>
+                <div className="mt-2.5 flex items-start justify-between gap-2">
+                  <h3 className="text-lg font-semibold tracking-tight text-[#1D1D1F]">
+                    {item.name}
+                  </h3>
+                  <span className="bento-arrow mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-2xs group-hover:bg-[#1D1D1F] group-hover:text-white">
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
                 <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6E6E73]">{item.subtitle}</p>
               </div>
             </button>
@@ -306,7 +453,7 @@ export function HomeView({
 
       {/* ================= VISÍTANOS ================= */}
       <section id="visitanos" className="border-t border-black/[0.06] bg-[#F5F5F7] py-20">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <div className="reveal-item mx-auto max-w-4xl px-4 text-center sm:px-6">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase">
             Tienda física y atención
           </p>

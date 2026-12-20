@@ -1,6 +1,9 @@
-import { ArrowUpRight, ChevronRight, Flower2, IdCard, Package, Shirt, Sparkles } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronRight, Flower2, IdCard, Package, Shirt, Sparkles } from 'lucide-react';
 import type { BrandDivision, DecorSubcategory, PublicCatalogItem, PublicSiteConfig } from '../types';
 import { DIVISION_STYLES } from '../config/siteConfig';
+import { handleSpotlightMove } from '../hooks/useMotionEffects';
 import { buildWhatsappUrl, formatPEN } from '../utils/format';
 import { ProductVisual } from './ProductVisual';
 
@@ -31,11 +34,38 @@ export function ProductShowcaseView({
   onOpenTeachingCard,
 }: ProductShowcaseViewProps) {
   const style = DIVISION_STYLES[division];
+  const segContainerRef = useRef<HTMLDivElement | null>(null);
+  const segBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [segPill, setSegPill] = useState({ x: 0, y: 0, width: 0, height: 0, visible: false });
 
   const visibleItems =
     division === 'decor' && decorFilter !== 'todos'
       ? items.filter((i) => i.subcategory === decorFilter)
       : items;
+
+  useLayoutEffect(() => {
+    if (division !== 'decor') return;
+    const syncPill = () => {
+      const container = segContainerRef.current;
+      const btn = segBtnRefs.current[decorFilter];
+      if (!container || !btn) {
+        setSegPill((p) => ({ ...p, visible: false }));
+        return;
+      }
+      const cRect = container.getBoundingClientRect();
+      const bRect = btn.getBoundingClientRect();
+      setSegPill({
+        x: bRect.left - cRect.left,
+        y: bRect.top - cRect.top,
+        width: bRect.width,
+        height: bRect.height,
+        visible: true,
+      });
+    };
+    syncPill();
+    window.addEventListener('resize', syncPill);
+    return () => window.removeEventListener('resize', syncPill);
+  }, [division, decorFilter]);
 
   const handleQuickWhatsapp = (e: React.MouseEvent, item: PublicCatalogItem) => {
     e.stopPropagation();
@@ -43,39 +73,63 @@ export function ProductShowcaseView({
     window.open(buildWhatsappUrl(config.whatsappNumber, msg), '_blank', 'noopener,noreferrer');
   };
 
+  const glowByDivision =
+    division === 'elixia'
+      ? 'rgba(28, 58, 46, 0.14)'
+      : division === 'aprende'
+        ? 'rgba(29, 53, 87, 0.14)'
+        : 'rgba(142, 62, 53, 0.14)';
+
   return (
     <div className="bg-white pb-24">
-      {/* Hero minimalista de división */}
+      {/* Hero minimalista de división con entrada en máscara */}
       <section className="mx-auto max-w-5xl px-4 pt-16 pb-12 text-center sm:px-6 sm:pt-24 sm:pb-16">
         <p
-          className="text-xs font-semibold tracking-[0.2em] uppercase"
+          className="headline-mask text-xs font-semibold tracking-[0.2em] uppercase"
           style={{ color: style.accentHex }}
         >
-          {style.eyebrow}
+          <span style={{ '--delay': '30ms' } as CSSProperties}>{style.eyebrow}</span>
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-[#1D1D1F] sm:text-6xl">
-          {style.name}.
+          <span className="headline-mask">
+            <span style={{ '--delay': '100ms' } as CSSProperties}>{style.name}.</span>
+          </span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#6E6E73] sm:text-xl">
           {style.description}
         </p>
 
-        {/* Selector segmentado estilo iOS solo en Kalari Decor */}
+        {/* Selector segmentado estilo iOS con pill deslizante a 60fps */}
         {division === 'decor' && (
           <div className="mt-9 flex justify-center">
-            <div className="inline-flex flex-wrap justify-center gap-1 rounded-full bg-[#F5F5F7] p-1.5">
+            <div
+              ref={segContainerRef}
+              className="relative inline-flex flex-wrap justify-center gap-1 rounded-3xl bg-[#F5F5F7] p-1.5 sm:rounded-full"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 rounded-full bg-white shadow-sm transition-[transform,opacity] duration-500"
+                style={{
+                  width: `${segPill.width}px`,
+                  height: `${segPill.height}px`,
+                  transform: `translate(${segPill.x}px, ${segPill.y}px)`,
+                  opacity: segPill.visible ? 1 : 0,
+                  transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              />
               {DECOR_SEGMENTS.map((seg) => {
                 const Icon = seg.icon;
                 const active = decorFilter === seg.id;
                 return (
                   <button
                     key={seg.id}
+                    ref={(el) => {
+                      segBtnRefs.current[seg.id] = el;
+                    }}
                     type="button"
                     onClick={() => onChangeDecorFilter(seg.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all ${
-                      active
-                        ? 'bg-white text-[#1D1D1F] shadow-sm'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                    className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors duration-200 ${
+                      active ? 'text-[#1D1D1F]' : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -93,9 +147,9 @@ export function ProductShowcaseView({
             <button
               type="button"
               onClick={onOpenTeachingCard}
-              className="inline-flex items-center gap-2 rounded-full bg-[#F2F5FA] px-5 py-2.5 text-xs font-semibold text-[#1D3557] transition-colors hover:bg-[#E4ECF8]"
+              className="cta-shimmer inline-flex items-center gap-2 rounded-full bg-[#1D3557] px-5 py-2.5 text-xs font-semibold text-white transition-transform duration-300 hover:scale-[1.03]"
             >
-              <IdCard className="h-4 w-4" />
+              <IdCard className="h-4 w-4 text-[#F3DDA8]" />
               Ver Tarjeta Digital del Docente
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -103,19 +157,29 @@ export function ProductShowcaseView({
         )}
       </section>
 
-      {/* Grid vitrina de fotos grandes */}
+      {/* Grid vitrina de fotos grandes con entrada escalonada por filtro + spotlight */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {visibleItems.map((item) => (
+        <div
+          key={`${division}-${decorFilter}`}
+          className="grid gap-7 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {visibleItems.map((item, idx) => (
             <article
               key={item.id}
               onClick={() => onSelectProduct(item)}
-              className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] bg-[#F5F5F7] transition-all duration-500 hover:-translate-y-1 hover:shadow-xl"
+              onMouseMove={handleSpotlightMove}
+              style={
+                {
+                  '--glow': glowByDivision,
+                  '--stagger': `${idx * 75}ms`,
+                } as CSSProperties
+              }
+              className="bento-card card-filter-enter group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border border-black/[0.04] bg-[#F5F5F7] hover:shadow-xl"
             >
               <div>
                 <ProductVisual item={item} className="aspect-[4/3] w-full" />
 
-                <div className="p-6 pb-4">
+                <div className="relative z-10 p-6 pb-4">
                   {/* Disponibilidad / stock claro */}
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#424245]">
@@ -139,15 +203,20 @@ export function ProductShowcaseView({
                     )}
                   </div>
 
-                  <h2 className="mt-3 text-xl font-semibold tracking-tight text-[#1D1D1F]">
-                    {item.name}
-                  </h2>
+                  <div className="mt-3 flex items-start justify-between gap-2">
+                    <h2 className="text-xl font-semibold tracking-tight text-[#1D1D1F]">
+                      {item.name}
+                    </h2>
+                    <span className="bento-arrow mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#1D1D1F] shadow-2xs group-hover:bg-[#1D1D1F] group-hover:text-white">
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#6E6E73]">{item.subtitle}</p>
                 </div>
               </div>
 
               {/* Pie limpio con precio y acciones */}
-              <div className="flex items-center justify-between border-t border-black/[0.06] px-6 py-4">
+              <div className="relative z-10 flex items-center justify-between border-t border-black/[0.06] px-6 py-4">
                 <div>
                   <span className="text-lg font-semibold tracking-tight text-[#1D1D1F]">
                     {formatPEN(item.price)}
@@ -157,16 +226,14 @@ export function ProductShowcaseView({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => handleQuickWhatsapp(e, item)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#1D1D1F] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-black"
-                  >
-                    Pedir
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={(e) => handleQuickWhatsapp(e, item)}
+                  className="cta-shimmer inline-flex items-center gap-1 rounded-full bg-[#1D1D1F] px-3.5 py-1.5 text-xs font-medium text-white transition-transform duration-300 hover:scale-[1.04] hover:bg-black"
+                >
+                  Pedir
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
               </div>
             </article>
           ))}

@@ -48,35 +48,37 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
+      className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={item.name}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[32px] bg-white shadow-2xl"
+        className="modal-card-in relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[32px] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar detalle"
-          className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7]/90 text-[#1D1D1F] backdrop-blur-md transition-colors hover:bg-[#E8E8ED]"
+          className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7]/90 text-[#1D1D1F] backdrop-blur-md transition-transform duration-200 hover:scale-105 hover:bg-[#E8E8ED]"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="grid md:grid-cols-12">
-          {/* Galería izquierda */}
+          {/* Galería izquierda con cross-fade suave entre fotos */}
           <div className="bg-[#F5F5F7] p-6 md:col-span-6 md:flex md:flex-col md:justify-between">
             <div className="relative overflow-hidden rounded-2xl">
-              <ProductVisual
-                item={item}
-                imageIndex={activePhoto}
-                className="aspect-[4/3] w-full"
-                showPhotoCountBadge={false}
-              />
+              <div key={activePhoto} className="photo-fade-in">
+                <ProductVisual
+                  item={item}
+                  imageIndex={activePhoto}
+                  className="aspect-[4/3] w-full"
+                  showPhotoCountBadge={false}
+                />
+              </div>
 
               {hasMultiplePhotos && (
                 <>
@@ -85,7 +87,7 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
                     onClick={() =>
                       setActivePhoto((prev) => (prev - 1 + item.images.length) % item.images.length)
                     }
-                    className="absolute top-1/2 left-3 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] shadow-sm backdrop-blur-md hover:bg-white"
+                    className="absolute top-1/2 left-3 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] shadow-sm backdrop-blur-md transition-transform hover:scale-105 hover:bg-white"
                     aria-label="Foto anterior"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -93,7 +95,7 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
                   <button
                     type="button"
                     onClick={() => setActivePhoto((prev) => (prev + 1) % item.images.length)}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] shadow-sm backdrop-blur-md hover:bg-white"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] shadow-sm backdrop-blur-md transition-transform hover:scale-105 hover:bg-white"
                     aria-label="Foto siguiente"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -102,7 +104,6 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
               )}
             </div>
 
-            {/* Miniaturas si hay varias fotos */}
             {hasMultiplePhotos && (
               <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
                 {item.images.map((src, idx) => (
@@ -110,8 +111,10 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
                     key={src}
                     type="button"
                     onClick={() => setActivePhoto(idx)}
-                    className={`h-14 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
-                      activePhoto === idx ? 'border-[#1D1D1F]' : 'border-transparent opacity-65 hover:opacity-100'
+                    className={`h-14 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-300 ${
+                      activePhoto === idx
+                        ? 'scale-105 border-[#1D1D1F]'
+                        : 'border-transparent opacity-65 hover:opacity-100'
                     }`}
                   >
                     <img src={src} alt={`${item.name} ${idx + 1}`} className="h-full w-full object-cover" />
@@ -202,7 +205,7 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
               <button
                 type="button"
                 onClick={handleConsult}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-black"
+                className="cta-shimmer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 py-3.5 text-sm font-medium text-white transition-transform duration-300 hover:scale-[1.01] hover:bg-black"
               >
                 <MessageCircle className="h-4 w-4 text-[#4ADE80]" />
                 Consultar o reservar por WhatsApp

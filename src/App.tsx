@@ -47,50 +47,52 @@ export function App() {
       <Navbar activeTab={activeTab} onSelectTab={(tab) => navigate(tab)} config={PUBLIC_SITE_CONFIG} />
 
       <main className="flex-1">
-        {activeTab === 'inicio' && (
-          <HomeView
-            config={PUBLIC_SITE_CONFIG}
-            featuredItems={featuredItems}
-            onNavigate={navigate}
-            onSelectProduct={setSelectedProduct}
-          />
-        )}
+        <div key={activeTab} className="view-enter">
+          {activeTab === 'inicio' && (
+            <HomeView
+              config={PUBLIC_SITE_CONFIG}
+              featuredItems={featuredItems}
+              onNavigate={navigate}
+              onSelectProduct={setSelectedProduct}
+            />
+          )}
 
-        {activeTab === 'elixia' && (
-          <ProductShowcaseView
-            division="elixia"
-            items={getPublicCatalog('elixia')}
-            config={PUBLIC_SITE_CONFIG}
-            decorFilter="todos"
-            onChangeDecorFilter={setDecorFilter}
-            onSelectProduct={setSelectedProduct}
-          />
-        )}
+          {activeTab === 'elixia' && (
+            <ProductShowcaseView
+              division="elixia"
+              items={getPublicCatalog('elixia')}
+              config={PUBLIC_SITE_CONFIG}
+              decorFilter="todos"
+              onChangeDecorFilter={setDecorFilter}
+              onSelectProduct={setSelectedProduct}
+            />
+          )}
 
-        {activeTab === 'decor' && (
-          <ProductShowcaseView
-            division="decor"
-            items={getPublicCatalog('decor')}
-            config={PUBLIC_SITE_CONFIG}
-            decorFilter={decorFilter}
-            onChangeDecorFilter={setDecorFilter}
-            onSelectProduct={setSelectedProduct}
-          />
-        )}
+          {activeTab === 'decor' && (
+            <ProductShowcaseView
+              division="decor"
+              items={getPublicCatalog('decor')}
+              config={PUBLIC_SITE_CONFIG}
+              decorFilter={decorFilter}
+              onChangeDecorFilter={setDecorFilter}
+              onSelectProduct={setSelectedProduct}
+            />
+          )}
 
-        {activeTab === 'aprende' && (
-          <ProductShowcaseView
-            division="aprende"
-            items={getPublicCatalog('aprende')}
-            config={PUBLIC_SITE_CONFIG}
-            decorFilter="todos"
-            onChangeDecorFilter={setDecorFilter}
-            onSelectProduct={setSelectedProduct}
-            onOpenTeachingCard={() => navigate('docencia')}
-          />
-        )}
+          {activeTab === 'aprende' && (
+            <ProductShowcaseView
+              division="aprende"
+              items={getPublicCatalog('aprende')}
+              config={PUBLIC_SITE_CONFIG}
+              decorFilter="todos"
+              onChangeDecorFilter={setDecorFilter}
+              onSelectProduct={setSelectedProduct}
+              onOpenTeachingCard={() => navigate('docencia')}
+            />
+          )}
 
-        {activeTab === 'docencia' && <TeachingCardView card={PUBLIC_TEACHING_CARD} />}
+          {activeTab === 'docencia' && <TeachingCardView card={PUBLIC_TEACHING_CARD} />}
+        </div>
       </main>
 
       <footer className="border-t border-black/[0.06] bg-white">
