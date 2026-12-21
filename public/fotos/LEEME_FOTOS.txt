@@ -2,19 +2,17 @@ CÓMO AGREGAR TUS FOTOS REALES A LA WEB (ELIXIA & KALARI)
 ========================================================
 
 1. Coloca tus fotos (.jpg, .jpeg, .png o .webp) en la carpeta que corresponda:
-   - public/fotos/elixia/           -> Zumo de noni y línea bienestar
-   - public/fotos/decor-flores/     -> Flores y plantas gigantes (ej. lirios-1.jpg, lirios-2.jpg)
-   - public/fotos/decor-disfraces/  -> Alquiler de disfraces
-   - public/fotos/decor-insumos/    -> Insumos y materiales
-   - public/fotos/aprende/          -> Clases y talleres
+   - public/fotos/elixia/            -> Zumo de noni y línea bienestar
+   - public/fotos/decor-flores/      -> Flores y plantas gigantes
+   - public/fotos/decor-madera/      -> Sillas, bancas, columpios y artículos de madera
+   - public/fotos/decor-iluminacion/ -> Decoraciones con electricidad y luces LED
+   - public/fotos/decor-disfraces/   -> Alquiler de disfraces
+   - public/fotos/decor-insumos/     -> Insumos y materiales
+   - public/fotos/aprende/           -> Clases y talleres
 
-2. Abre el archivo src/data/catalog.ts y agrega las rutas en "images" del producto:
+2. Abre src/data/catalog.ts (o edita las rutas desde Kalari Control y exporta catalog.ts):
    Ejemplo:
      images: [
-       './fotos/decor-flores/lirios-1.jpg',
-       './fotos/decor-flores/lirios-2.jpg',
+       './fotos/decor-madera/banca-1.jpg',
+       './fotos/decor-madera/banca-2.jpg',
      ],
-
-3. Recomendación de calidad estilo Apple:
-   - Usa fotos bien iluminadas, preferiblemente horizontales (4:3) o cuadradas (1:1).
-   - Peso ideal: menos de 500 KB por foto (en .jpg o .webp) para que cargue instantáneo en celular.

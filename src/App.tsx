@@ -38,7 +38,7 @@ export function App() {
   const allItems = getPublicCatalog();
   const featuredItems = [
     allItems.find((i) => i.id === 'kd-lirios-7'),
-    allItems.find((i) => i.id === 'kd-disfraz-infantil'),
+    allItems.find((i) => i.id === 'kd-madera-600'),
     allItems.find((i) => i.id === 'ek-noni'),
   ].filter((x): x is PublicCatalogItem => Boolean(x));
 

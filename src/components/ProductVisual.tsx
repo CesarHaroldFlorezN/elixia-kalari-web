@@ -1,4 +1,13 @@
-import { Camera, Flower2, GraduationCap, Leaf, Package, Shirt } from 'lucide-react';
+import {
+  Armchair,
+  Camera,
+  Flower2,
+  GraduationCap,
+  Leaf,
+  Lightbulb,
+  Package,
+  Shirt,
+} from 'lucide-react';
 import type { PublicCatalogItem } from '../types';
 
 interface ProductVisualProps {
@@ -23,10 +32,10 @@ export function ProductVisual({
           src={activeSrc}
           alt={item.name}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
         {showPhotoCountBadge && item.images.length > 1 && (
-          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white">
             <Camera className="h-3 w-3" />
             {item.images.length} fotos
           </span>
@@ -35,11 +44,11 @@ export function ProductVisual({
     );
   }
 
-  // Estudio visual minimalista estilo Apple mientras se cargan fotos reales
+  // Estudio minimalista ligero (cero blur-3xl ni backdrop-blur pesados para fluidez 120Hz)
   const studioStyles = (() => {
     if (item.division === 'elixia') {
       return {
-        bg: 'from-[#EFF4F0] via-[#E4ECE6] to-[#D7E4DB]',
+        bg: 'from-[#EFF4F0] via-[#E5EDE7] to-[#D9E5DD]',
         ring: 'border-[#1C3A2E]/15',
         iconColor: 'text-[#1C3A2E]',
         label: 'Elixia & Kalari',
@@ -53,6 +62,25 @@ export function ProductVisual({
         iconColor: 'text-[#1D3557]',
         label: 'Kalari Aprende',
         Icon: GraduationCap,
+      };
+    }
+    if (item.subcategory === 'madera') {
+      return {
+        bg: 'from-[#F6F1EA] via-[#EDE3D5] to-[#E3D3BE]',
+        ring: 'border-[#7C4D2B]/20',
+        iconColor: 'text-[#7C4D2B]',
+        label: 'Artículos de Madera',
+        Icon: Armchair,
+      };
+    }
+    if (item.subcategory === 'iluminacion') {
+      return {
+        bg: 'from-[#1D1E26] via-[#252734] to-[#1A1C24]',
+        ring: 'border-[#F3DDA8]/30',
+        iconColor: 'text-[#F3DDA8]',
+        label: 'Decoración con Electricidad',
+        Icon: Lightbulb,
+        dark: true,
       };
     }
     if (item.subcategory === 'disfraces') {
@@ -83,24 +111,43 @@ export function ProductVisual({
   })();
 
   const Icon = studioStyles.Icon;
+  const isDark = Boolean('dark' in studioStyles && studioStyles.dark);
 
   return (
     <div
       className={`relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br ${studioStyles.bg} ${className}`}
     >
-      {/* Halo sutil de estudio */}
-      <div className="pointer-events-none absolute h-52 w-52 rounded-full bg-white/55 blur-3xl transition-transform duration-700 group-hover:scale-125" />
+      {/* Halo ligero sin Gaussian blur */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle at 50% 42%, rgba(243, 221, 168, 0.22), transparent 58%)'
+            : 'radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.72), transparent 60%)',
+        }}
+      />
 
       <div
-        className={`relative flex h-20 w-20 items-center justify-center rounded-[24px] border bg-white/80 shadow-xs backdrop-blur-md transition-transform duration-700 ease-out group-hover:scale-105 ${studioStyles.ring}`}
+        className={`relative flex h-20 w-20 items-center justify-center rounded-[24px] border shadow-xs transition-transform duration-500 ease-out group-hover:scale-105 ${
+          isDark ? 'bg-white/10' : 'bg-white/90'
+        } ${studioStyles.ring}`}
       >
         <Icon className={`h-9 w-9 stroke-[1.5] ${studioStyles.iconColor}`} />
       </div>
 
-      <span className="relative mt-4 text-[11px] font-medium tracking-widest text-[#6E6E73] uppercase">
+      <span
+        className={`relative mt-4 text-[11px] font-medium tracking-widest uppercase ${
+          isDark ? 'text-[#F3DDA8]' : 'text-[#6E6E73]'
+        }`}
+      >
         {studioStyles.label}
       </span>
-      <span className="relative mt-1 rounded-full bg-white/75 px-3 py-0.5 text-[10px] font-medium text-[#86868B] backdrop-blur-xs">
+      <span
+        className={`relative mt-1 rounded-full px-3 py-0.5 text-[10px] font-medium ${
+          isDark ? 'bg-white/10 text-white/75' : 'bg-white/80 text-[#86868B]'
+        }`}
+      >
         Galería lista para fotos reales
       </span>
     </div>

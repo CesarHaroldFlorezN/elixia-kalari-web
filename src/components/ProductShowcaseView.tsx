@@ -1,6 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronRight, Flower2, IdCard, Package, Shirt, Sparkles } from 'lucide-react';
+import {
+  Armchair,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronRight,
+  Flower2,
+  IdCard,
+  Lightbulb,
+  Package,
+  Shirt,
+  Sparkles,
+} from 'lucide-react';
 import type { BrandDivision, DecorSubcategory, PublicCatalogItem, PublicSiteConfig } from '../types';
 import { DIVISION_STYLES } from '../config/siteConfig';
 import { handleSpotlightMove } from '../hooks/useMotionEffects';
@@ -19,8 +30,10 @@ interface ProductShowcaseViewProps {
 
 const DECOR_SEGMENTS: { id: DecorSubcategory; label: string; icon: typeof Sparkles }[] = [
   { id: 'todos', label: 'Todo', icon: Sparkles },
-  { id: 'flores-plantas', label: 'Flores y Plantas Gigantes', icon: Flower2 },
-  { id: 'disfraces', label: 'Alquiler de Disfraces', icon: Shirt },
+  { id: 'flores-plantas', label: 'Flores y Plantas', icon: Flower2 },
+  { id: 'madera', label: 'Artículos de Madera', icon: Armchair },
+  { id: 'iluminacion', label: 'Electricidad y Luces', icon: Lightbulb },
+  { id: 'disfraces', label: 'Disfraces', icon: Shirt },
   { id: 'insumos', label: 'Insumos', icon: Package },
 ];
 

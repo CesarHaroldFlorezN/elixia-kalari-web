@@ -1,6 +1,12 @@
 export type BrandDivision = 'elixia' | 'decor' | 'aprende';
 
-export type DecorSubcategory = 'todos' | 'flores-plantas' | 'disfraces' | 'insumos';
+export type DecorSubcategory =
+  | 'todos'
+  | 'flores-plantas'
+  | 'madera'
+  | 'iluminacion'
+  | 'disfraces'
+  | 'insumos';
 
 export type PublicTab = 'inicio' | 'elixia' | 'decor' | 'aprende' | 'docencia';
 
@@ -10,7 +16,7 @@ export interface PublicSiteConfig {
   address: string;
   city: string;
   schedule: string;
-  whatsappNumber: string; // formato 519XXXXXXXX (vacío mientras se activa el número comercial)
+  whatsappNumber: string;
   whatsappDisplay: string;
   instagram: string;
   tiktok: string;
@@ -26,13 +32,11 @@ export interface PublicCatalogItem {
   price: number;
   priceNote?: string;
   status: 'Disponible' | 'Bajo pedido' | 'Próximamente';
-  /** Cantidad de stock visible al cliente (null si prefieres no mostrar número exacto) */
   stockAvailable: number | null;
   stockLabel: string;
   includes: string[];
   excludes: string[];
   accentTag?: string;
-  /** Rutas dentro de public/fotos/... — soporta múltiples fotos por producto */
   images: string[];
 }
 

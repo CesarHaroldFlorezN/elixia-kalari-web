@@ -62,9 +62,9 @@ export const DIVISION_STYLES: Record<
   decor: {
     name: 'Kalari Decor',
     eyebrow: 'Decoración de gran formato',
-    headline: 'Flores gigantes, disfraces e insumos.',
+    headline: 'Flores gigantes, madera, iluminación, disfraces e insumos.',
     description:
-      'Tres universos creativos en un solo lugar: flores y plantas gigantes hechas a mano, alquiler de disfraces y materiales para crear.',
+      'Cinco líneas creativas en un solo lugar: flores y plantas gigantes, mobiliario y artículos de madera, decoraciones con iluminación eléctrica, alquiler de disfraces e insumos.',
     accentHex: '#8E3E35',
     softBg: '#FAF3F2',
   },

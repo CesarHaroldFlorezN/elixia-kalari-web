@@ -3,7 +3,7 @@ import type { PublicCatalogItem } from '../types';
 /**
  * Catálogo PÚBLICO de Elixia & Kalari.
  * Para agregar fotos reales: guarda tus imágenes en public/fotos/... y agrégalas en `images: [...]`.
- * Este archivo también puede regenerarse automáticamente desde tu App Privada (elixia-kalari-admin).
+ * Este archivo también se puede regenerar automáticamente desde Kalari Control (elixia-kalari-admin).
  */
 export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   // ===================== KALARI DECOR — FLORES Y PLANTAS GIGANTES =====================
@@ -32,25 +32,25 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     images: [],
   },
   {
-    id: 'kd-girasoles-7',
+    id: 'kd-girasoles-3',
     division: 'decor',
     subcategory: 'flores-plantas',
-    name: 'Paquete 7 Girasoles Gigantes',
-    subtitle: 'Composición solar de alto impacto visual para celebraciones y sesiones.',
-    price: 250,
-    priceNote: 'por paquete',
-    status: 'Bajo pedido',
+    name: 'Arreglo 3 Girasoles Gigantes (Base Cemento)',
+    subtitle: 'Composición solar compacta y estable para cumpleaños, sesiones y vitrinas.',
+    price: 150,
+    priceNote: 'por set',
+    status: 'Disponible',
     stockAvailable: 2,
-    stockLabel: 'Cupos disponibles',
-    accentTag: 'Personalizable',
+    stockLabel: 'Disponibles para armar hoy',
+    accentTag: 'Stock verificado',
     includes: [
-      '7 girasoles gigantes artesanales',
-      '7 tallos / palos de soporte',
-      '1 set de follaje decorativo',
+      '3 girasoles gigantes artesanales',
+      '1 base de cemento con 3 ramas/tallos',
+      'Follaje decorativo de base',
     ],
     excludes: [
-      'Otras especies florales adicionales',
-      'Instalación en evento o delivery',
+      'Maceta decorativa exterior (disponible como opción aparte)',
+      'Envío / delivery fuera de Jr. Pardo 330',
     ],
     images: [],
   },
@@ -74,6 +74,79 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     excludes: [
       'Flores gigantes (se cotizan por paquete separado)',
       'Montaje en escenario',
+    ],
+    images: [],
+  },
+
+  // ===================== KALARI DECOR — ARTÍCULOS Y MOBILIARIO DE MADERA =====================
+  {
+    id: 'kd-madera-600',
+    division: 'decor',
+    subcategory: 'madera',
+    name: 'Mobiliario Decorativo de Madera — Edición Especial',
+    subtitle: 'Pieza artesanal llamativa en madera (banca / columpio / silla decorativa) para terrazas, fotos y eventos.',
+    price: 600,
+    priceNote: 'entrega inmediata',
+    status: 'Disponible',
+    stockAvailable: 1,
+    stockLabel: 'En stock inmediato',
+    accentTag: 'Stock en tienda',
+    includes: [
+      '1 pieza de madera artesanal terminada y lista para entrega',
+      'Estructura sólida con acabado decorativo',
+      'Revisión presencial en Jr. Pardo 330',
+    ],
+    excludes: [
+      'Transporte / flete fuera del local (se coordina aparte)',
+      'Decoración floral o iluminación extra (cotizable aparte)',
+    ],
+    images: [],
+  },
+  {
+    id: 'kd-madera-400',
+    division: 'decor',
+    subcategory: 'madera',
+    name: 'Silla / Banca Decorativa de Madera — Modelo Clásico',
+    subtitle: 'Diseño llamativo en madera ideal para jardines, locales, sesiones y hogar.',
+    price: 400,
+    priceNote: 'entrega inmediata',
+    status: 'Disponible',
+    stockAvailable: 1,
+    stockLabel: 'En stock inmediato',
+    accentTag: 'Stock en tienda',
+    includes: [
+      '1 pieza artesanal de madera lista para entrega',
+      'Acabado resistente y estable',
+      'Disponible para ver en Jr. Pardo 330',
+    ],
+    excludes: [
+      'Traslado / delivery fuera de tienda',
+      'Accesorios adicionales no detallados',
+    ],
+    images: [],
+  },
+
+  // ===================== KALARI DECOR — DECORACIONES CON ELECTRICIDAD / ILUMINACIÓN =====================
+  {
+    id: 'kd-iluminacion-arreglos',
+    division: 'decor',
+    subcategory: 'iluminacion',
+    name: 'Decoraciones con Iluminación Eléctrica y LED',
+    subtitle: 'Flores gigantes iluminadas, guirnaldas cálidas, letreros y estructuras con luces para eventos nocturnos.',
+    price: 120,
+    priceNote: 'desde (cotizable)',
+    status: 'Próximamente',
+    stockAvailable: null,
+    stockLabel: 'Nueva línea · Próximamente',
+    accentTag: 'Con luces LED',
+    includes: [
+      'Integración segura de luces LED cálidas o decorativas',
+      'Adaptable a flores gigantes, arcos y mobiliario de madera',
+      'Asesoría según tipo de evento y punto eléctrico',
+    ],
+    excludes: [
+      'Extensiones eléctricas de larga distancia no acordadas',
+      'Instalación compleja en altura (se cotiza aparte)',
     ],
     images: [],
   },
@@ -153,19 +226,19 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     id: 'kd-insumos-tallos',
     division: 'decor',
     subcategory: 'insumos',
-    name: 'Pack Tallos, Bases y Follaje',
-    subtitle: 'Repuestos estructurales para decoradores, eventos y emprendedores.',
+    name: 'Bases con Maceta / Cemento y Tallos',
+    subtitle: 'Bases estructurales para 3, 5 y 7 flores gigantes + follaje de relleno.',
     price: 45,
-    priceNote: 'por pack',
+    priceNote: 'desde',
     status: 'Disponible',
     stockAvailable: 12,
     stockLabel: 'En stock en tienda',
     accentTag: 'Venta directa',
     includes: [
-      'Set de tallos / palos de soporte para gran formato',
-      'Conectores y follaje base',
+      'Bases de cemento o maceta con tallos estructurales (3, 5 o 7 ramas)',
+      'Opción de follaje / flores pequeñas de base',
     ],
-    excludes: ['Armado de flores terminadas'],
+    excludes: ['Flores gigantes terminadas'],
     images: [],
   },
 

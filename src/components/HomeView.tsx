@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
+  Armchair,
   ArrowRight,
   Clock,
   Flower2,
   GraduationCap,
   Leaf,
+  Lightbulb,
   MapPin,
   Package,
   Pause,
@@ -13,11 +15,7 @@ import {
   Shirt,
 } from 'lucide-react';
 import type { DecorSubcategory, PublicCatalogItem, PublicSiteConfig, PublicTab } from '../types';
-import {
-  handleSpotlightMove,
-  useScrollReveal,
-  useStage3DRef,
-} from '../hooks/useMotionEffects';
+import { handleSpotlightMove, useScrollReveal } from '../hooks/useMotionEffects';
 import { formatPEN } from '../utils/format';
 import { ProductVisual } from './ProductVisual';
 
@@ -29,11 +27,12 @@ interface HomeViewProps {
 }
 
 const MARQUEE_TAGS = [
-  'Flores Gigantes Artesanales',
-  'Plantas Escénicas',
+  'Flores y Plantas Gigantes',
+  'Sillas, Bancas y Columpios de Madera',
+  'Decoraciones con Iluminación LED',
   'Alquiler de Disfraces',
   'Venta de Insumos',
-  'Zumo de Noni · Vuelve a nacer',
+  'Elixia & Kalari · Zumo de Noni',
   'Kalari Aprende · Clases y Talleres',
   'Jr. Pardo 330 · San Ramón',
 ];
@@ -45,7 +44,6 @@ export function HomeView({
   onSelectProduct,
 }: HomeViewProps) {
   const [marqueePaused, setMarqueePaused] = useState(false);
-  const { stageRef, onMouseMove: onStageMove, onMouseLeave: onStageLeave } = useStage3DRef();
 
   useScrollReveal('home');
 
@@ -61,11 +59,29 @@ export function HomeView({
     {
       title: 'Flores y Plantas Gigantes',
       brand: 'Kalari Decor',
-      subtitle: 'Paquetes artesanales de lirios, girasoles y follaje escénico.',
+      subtitle: 'Paquetes artesanales de lirios, girasoles, rosas y follaje escénico.',
       icon: Flower2,
       action: () => onNavigate('decor', 'flores-plantas'),
       accent: '#8E3E35',
-      glow: 'rgba(142, 62, 53, 0.14)',
+      glow: 'rgba(142, 62, 53, 0.13)',
+    },
+    {
+      title: 'Artículos de Madera',
+      brand: 'Kalari Decor',
+      subtitle: 'Sillas, bancas, columpios y mobiliario decorativo llamativo en madera.',
+      icon: Armchair,
+      action: () => onNavigate('decor', 'madera'),
+      accent: '#7C4D2B',
+      glow: 'rgba(124, 77, 43, 0.14)',
+    },
+    {
+      title: 'Decoración con Electricidad',
+      brand: 'Kalari Decor',
+      subtitle: 'Arreglos, estructuras y piezas decorativas con iluminación LED.',
+      icon: Lightbulb,
+      action: () => onNavigate('decor', 'iluminacion'),
+      accent: '#B0832C',
+      glow: 'rgba(198, 155, 75, 0.18)',
     },
     {
       title: 'Alquiler de Disfraces',
@@ -73,13 +89,13 @@ export function HomeView({
       subtitle: 'Modelos infantiles y adultos revisados, limpios y con reserva.',
       icon: Shirt,
       action: () => onNavigate('decor', 'disfraces'),
-      accent: '#9A6324',
-      glow: 'rgba(198, 155, 75, 0.16)',
+      accent: '#9A3B4B',
+      glow: 'rgba(154, 59, 75, 0.13)',
     },
     {
       title: 'Insumos y Materiales',
       brand: 'Kalari Decor',
-      subtitle: 'Kits, tallos, bases y suministros para flores gigantes y manualidades.',
+      subtitle: 'Flores sueltas, bases de cemento o maceta, tallos y follaje.',
       icon: Package,
       action: () => onNavigate('decor', 'insumos'),
       accent: '#5B5549',
@@ -107,25 +123,23 @@ export function HomeView({
 
   return (
     <div className="bg-white">
-      {/* ================= HERO CINÉTICO ESTILO APPLE ================= */}
+      {/* ================= HERO CINÉTICO ESTILO APPLE (OPTIMIZADO 120Hz) ================= */}
       <section className="mx-auto max-w-5xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24 sm:pb-20">
-        <p
-          className="headline-mask text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase"
-        >
-          <span style={{ '--delay': '40ms' } as CSSProperties}>
+        <p className="headline-mask text-xs font-semibold tracking-[0.2em] text-[#86868B] uppercase">
+          <span style={{ '--delay': '30ms' } as CSSProperties}>
             {config.address} · San Ramón, Chanchamayo
           </span>
         </p>
 
         <h1 className="mt-4 text-5xl leading-[1.04] font-semibold tracking-tight text-[#1D1D1F] sm:text-7xl">
           <span className="headline-mask">
-            <span style={{ '--delay': '120ms' } as CSSProperties}>{config.parentBrand}.</span>
+            <span style={{ '--delay': '100ms' } as CSSProperties}>{config.parentBrand}.</span>
           </span>
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed font-normal text-[#6E6E73] sm:text-2xl">
           <span className="headline-mask">
-            <span style={{ '--delay': '220ms' } as CSSProperties}>
+            <span style={{ '--delay': '180ms' } as CSSProperties}>
               Bienestar natural, decoración de gran formato y aprendizaje práctico.{' '}
               <strong className="font-medium text-[#1D1D1F]">Simple, claro y hecho con detalle.</strong>
             </span>
@@ -134,7 +148,7 @@ export function HomeView({
 
         <div
           className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
-          style={{ animation: 'viewSmoothIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 200ms both' }}
+          style={{ animation: 'viewSmoothIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 180ms both' }}
         >
           <button
             type="button"
@@ -146,87 +160,74 @@ export function HomeView({
           </button>
           <a
             href="#catalogo-marcas"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-7 py-3.5 text-sm font-medium text-[#1D1D1F] transition-all duration-300 hover:bg-[#E8E8ED]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F7] px-7 py-3.5 text-sm font-medium text-[#1D1D1F] transition-colors duration-200 hover:bg-[#E8E8ED]"
           >
             Ver nuestras 3 marcas
           </a>
         </div>
       </section>
 
-      {/* ================= BENTO GRID CON ESCENARIO 3D + SPOTLIGHT MAGNÉTICO ================= */}
+      {/* ================= BENTO GRID LIGERO A 120FPS (CERO BLUR PESADO) ================= */}
       <section id="catalogo-marcas" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="grid gap-6 md:grid-cols-12">
-          {/* Escenario Hero 3D con brillo diagonal (Kalari Decor) */}
-          <div className="stage-perspective relative md:col-span-12">
-            {/* Halo difuminado sutil detrás del escenario */}
+          {/* Tarjeta protagonista oscura: Kalari Decor */}
+          <button
+            type="button"
+            onClick={() => onNavigate('decor', 'todos')}
+            onMouseMove={handleSpotlightMove}
+            style={{ '--glow': 'rgba(243, 221, 168, 0.14)' } as CSSProperties}
+            className="hero-stage bento-card group relative flex min-h-[360px] w-full flex-col justify-between rounded-[32px] bg-[#141416] p-8 text-left text-white shadow-lg sm:p-11 md:col-span-12"
+          >
+            <div className="stage-sheen" aria-hidden="true" />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-2 rounded-[40px] opacity-35 blur-2xl"
+              className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 75% 30%, rgba(142,62,53,0.28), transparent 55%), radial-gradient(circle at 25% 80%, rgba(198,155,75,0.25), transparent 50%)',
+                  'radial-gradient(circle at 82% 28%, rgba(169,85,74,0.38) 0%, transparent 45%), radial-gradient(circle at 18% 92%, rgba(198,155,75,0.28) 0%, transparent 40%)',
               }}
             />
 
-            <button
-              ref={stageRef}
-              type="button"
-              onClick={() => onNavigate('decor', 'todos')}
-              onMouseMove={onStageMove}
-              onMouseLeave={onStageLeave}
-              style={{ '--glow': 'rgba(243, 221, 168, 0.16)' } as CSSProperties}
-              className="stage-3d bento-card group relative flex min-h-[370px] w-full flex-col justify-between overflow-hidden rounded-[32px] bg-[#141416] p-8 text-left text-white shadow-xl sm:p-11"
-            >
-              <div className="stage-sheen" aria-hidden="true" />
-              <div
-                className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-700 group-hover:opacity-55"
-                style={{
-                  background:
-                    'radial-gradient(circle at 82% 28%, #A9554A 0%, transparent 45%), radial-gradient(circle at 18% 92%, #C69B4B 0%, transparent 40%)',
-                }}
-              />
-
-              <div className="relative z-10 flex w-full items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-white/12 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#F3DDA8] uppercase backdrop-blur-md">
-                    Kalari Decor
-                  </span>
-                  <span className="text-xs text-white/70">
-                    Flores & Plantas Gigantes · Disfraces · Insumos
-                  </span>
-                </div>
-                <span className="bento-arrow flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white group-hover:bg-[#F3DDA8] group-hover:text-[#141416]">
-                  <ArrowRight className="h-4 w-4" />
+            <div className="relative z-10 flex w-full items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-white/14 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-[#F3DDA8] uppercase">
+                  Kalari Decor
+                </span>
+                <span className="text-xs text-white/75">
+                  Flores Gigantes · Madera · Electricidad LED · Disfraces · Insumos
                 </span>
               </div>
+              <span className="bento-arrow flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white group-hover:bg-[#F3DDA8] group-hover:text-[#141416]">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </div>
 
-              <div className="relative z-10 mt-12 max-w-2xl">
-                <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
-                  Decoración artesanal que transforma cualquier espacio.
-                </h2>
-                <p className="mt-3 text-sm text-white/75 sm:text-base">
-                  Paquetes de lirios y girasoles gigantes, plantas decorativas, alquiler de disfraces e insumos
-                  listos para crear.
-                </p>
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#F3DDA8]">
-                  Entrar al catálogo de Kalari Decor
-                </span>
-              </div>
-            </button>
-          </div>
+            <div className="relative z-10 mt-12 max-w-2xl">
+              <h2 className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">
+                Decoración artesanal que transforma cualquier espacio.
+              </h2>
+              <p className="mt-3 text-sm text-white/75 sm:text-base">
+                Flores y plantas gigantes, sillas y columpios de madera, decoraciones con luces LED, alquiler
+                de disfraces e insumos listos para crear.
+              </p>
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#F3DDA8]">
+                Entrar al catálogo de Kalari Decor
+              </span>
+            </div>
+          </button>
 
-          {/* Tarjeta 2: Elixia & Kalari con spotlight magnético */}
+          {/* Tarjeta 2: Elixia & Kalari */}
           <button
             type="button"
             onClick={() => onNavigate('elixia')}
             onMouseMove={handleSpotlightMove}
             style={
               {
-                '--glow': 'rgba(28, 58, 46, 0.14)',
-                '--stagger': '60ms',
+                '--glow': 'rgba(28, 58, 46, 0.13)',
+                '--stagger': '50ms',
               } as CSSProperties
             }
-            className="bento-card reveal-item group flex min-h-[320px] flex-col justify-between rounded-[32px] border border-black/[0.04] bg-[#F2F6F3] p-8 text-left sm:p-10 md:col-span-6"
+            className="bento-card reveal-item group flex min-h-[310px] flex-col justify-between rounded-[32px] border border-black/[0.04] bg-[#F2F6F3] p-8 text-left sm:p-10 md:col-span-6"
           >
             <div className="relative z-10 flex w-full items-start justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1C3A2E]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#1C3A2E] uppercase">
@@ -251,18 +252,18 @@ export function HomeView({
             </div>
           </button>
 
-          {/* Tarjeta 3: Kalari Aprende con spotlight magnético */}
+          {/* Tarjeta 3: Kalari Aprende */}
           <button
             type="button"
             onClick={() => onNavigate('aprende')}
             onMouseMove={handleSpotlightMove}
             style={
               {
-                '--glow': 'rgba(29, 53, 87, 0.14)',
-                '--stagger': '160ms',
+                '--glow': 'rgba(29, 53, 87, 0.13)',
+                '--stagger': '120ms',
               } as CSSProperties
             }
-            className="bento-card reveal-item group flex min-h-[320px] flex-col justify-between rounded-[32px] border border-black/[0.04] bg-[#F2F5FA] p-8 text-left sm:p-10 md:col-span-6"
+            className="bento-card reveal-item group flex min-h-[310px] flex-col justify-between rounded-[32px] border border-black/[0.04] bg-[#F2F5FA] p-8 text-left sm:p-10 md:col-span-6"
           >
             <div className="relative z-10 flex w-full items-start justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1D3557]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#1D3557] uppercase">
@@ -289,10 +290,18 @@ export function HomeView({
         </div>
       </section>
 
-      {/* ================= MARQUESINA INFINITA ACCESIBLE ================= */}
+      {/* ================= MARQUESINA INFINITA LIGERA (DEGRADADOS ESTÁTICOS SIN MASK) ================= */}
       <section className="border-y border-black/[0.06] bg-white py-5">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 sm:px-6">
           <div className={`marquee-wrap flex-1 ${marqueePaused ? 'is-paused' : ''}`}>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent"
+            />
             <div className="marquee-track">
               {[0, 1].map((copyIdx) => (
                 <div
@@ -325,7 +334,7 @@ export function HomeView({
         </div>
       </section>
 
-      {/* ================= DIRECTORIO DE LOS 5 SERVICIOS (STAGGER + SPOTLIGHT) ================= */}
+      {/* ================= DIRECTORIO CLARO DE SERVICIOS ================= */}
       <section className="bg-[#F5F5F7] py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="reveal-item max-w-xl">
@@ -337,7 +346,7 @@ export function HomeView({
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {serviceDirectory.map((svc, idx) => {
               const Icon = svc.icon;
               return (
@@ -349,15 +358,15 @@ export function HomeView({
                   style={
                     {
                       '--glow': svc.glow,
-                      '--stagger': `${idx * 85}ms`,
+                      '--stagger': `${idx * 55}ms`,
                     } as CSSProperties
                   }
-                  className="bento-card reveal-item group flex flex-col justify-between rounded-[24px] border border-black/[0.04] bg-white p-6 text-left shadow-2xs hover:shadow-md"
+                  className="bento-card reveal-item group flex flex-col justify-between rounded-[24px] border border-black/[0.04] bg-white p-6 text-left shadow-2xs"
                 >
                   <div className="relative z-10">
                     <div className="flex items-center justify-between">
                       <div
-                        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5F5F7] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#1D1D1F] group-hover:text-white"
+                        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5F5F7] transition-colors duration-200 group-hover:bg-[#1D1D1F] group-hover:text-white"
                         style={{ color: svc.accent }}
                       >
                         <Icon className="h-5 w-5 stroke-[1.75]" />
@@ -415,11 +424,11 @@ export function HomeView({
               onMouseMove={handleSpotlightMove}
               style={
                 {
-                  '--glow': 'rgba(198, 155, 75, 0.14)',
-                  '--stagger': `${idx * 100}ms`,
+                  '--glow': 'rgba(198, 155, 75, 0.13)',
+                  '--stagger': `${idx * 75}ms`,
                 } as CSSProperties
               }
-              className="bento-card reveal-item group overflow-hidden rounded-[28px] border border-black/[0.04] bg-[#F5F5F7] text-left hover:shadow-xl"
+              className="bento-card reveal-item group overflow-hidden rounded-[28px] border border-black/[0.04] bg-[#F5F5F7] text-left"
             >
               <ProductVisual item={item} className="aspect-[4/3] w-full" />
               <div className="relative z-10 p-6">
@@ -469,7 +478,7 @@ export function HomeView({
             </span>
             <span className="inline-flex items-center gap-2">
               <MapPin className="h-4 w-4 text-[#1D1D1F]" />
-              Recojo de pedidos, alquileres, insumos y clases
+              Recojo de pedidos, mobiliario, alquileres, insumos y clases
             </span>
           </div>
 
