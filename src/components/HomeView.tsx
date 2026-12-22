@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import {
   Armchair,
@@ -23,7 +23,7 @@ interface HomeViewProps {
   config: PublicSiteConfig;
   featuredItems: PublicCatalogItem[];
   onNavigate: (tab: PublicTab, decorSub?: DecorSubcategory) => void;
-  onSelectProduct: (item: PublicCatalogItem) => void;
+  onSelectProduct: (item: PublicCatalogItem, photoIdx?: number) => void;
 }
 
 const MARQUEE_TAGS = [
@@ -44,6 +44,7 @@ export function HomeView({
   onSelectProduct,
 }: HomeViewProps) {
   const [marqueePaused, setMarqueePaused] = useState(false);
+  const featuredPhotoIdxRef = useRef<Record<string, number>>({});
 
   useScrollReveal('home');
 
@@ -417,20 +418,20 @@ export function HomeView({
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featuredItems.map((item, idx) => (
-            <button
+            <article
               key={item.id}
-              type="button"
-              onClick={() => onSelectProduct(item)}
-              onMouseMove={handleSpotlightMove}
-              style={
-                {
-                  '--glow': 'rgba(198, 155, 75, 0.13)',
-                  '--stagger': `${idx * 75}ms`,
-                } as CSSProperties
-              }
-              className="bento-card reveal-item group overflow-hidden rounded-[28px] border border-black/[0.04] bg-[#F5F5F7] text-left"
+              onClick={() => onSelectProduct(item, featuredPhotoIdxRef.current[item.id] ?? 0)}
+              style={{ '--stagger': `${idx * 65}ms` } as CSSProperties}
+              className="product-card reveal-item group cursor-pointer overflow-hidden rounded-[28px] border border-black/[0.05] bg-[#F5F5F7] text-left shadow-xs"
             >
-              <ProductVisual item={item} className="aspect-[4/3] w-full" />
+              <ProductVisual
+                item={item}
+                className="aspect-[4/3] w-full"
+                interactiveGallery
+                onActiveIndexChange={(pIdx) => {
+                  featuredPhotoIdxRef.current[item.id] = pIdx;
+                }}
+              />
               <div className="relative z-10 p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#424245]">
@@ -455,7 +456,7 @@ export function HomeView({
                 </div>
                 <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6E6E73]">{item.subtitle}</p>
               </div>
-            </button>
+            </article>
           ))}
         </div>
       </section>

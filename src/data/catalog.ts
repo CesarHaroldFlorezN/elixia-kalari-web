@@ -10,9 +10,9 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "subtitle": "7 lirios gigantes + base cemento 7 ramas + follaje.",
     "price": 250,
     "priceNote": "por paquete",
-    "status": "Disponible",
-    "stockAvailable": 2,
-    "stockLabel": "2 disponibles",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
     "accentTag": "Más pedido",
     "includes": [
       "7 lirios gigantes elaborados a mano",
@@ -33,9 +33,9 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "subtitle": "3 girasoles gigantes + base cemento 3 ramas + follaje.",
     "price": 150,
     "priceNote": "por set",
-    "status": "Disponible",
-    "stockAvailable": 2,
-    "stockLabel": "2 disponibles",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
     "accentTag": "Stock automático",
     "includes": [
       "3 girasoles gigantes artesanales",
@@ -68,7 +68,9 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
       "Transporte fuera de Jr. Pardo 330",
       "Decoración floral o luces extra"
     ],
-    "images": []
+    "images": [
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-madera/img_5677-mxyx2sdn.jpeg"
+    ]
   },
   {
     "id": "kd-madera-400",
@@ -89,7 +91,9 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "excludes": [
       "Transporte fuera del local"
     ],
-    "images": []
+    "images": [
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-madera/img_5680-mxyx1vt0.jpeg"
+    ]
   },
   {
     "id": "kd-iluminacion-arreglos",
@@ -101,7 +105,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "priceNote": "desde (cotizable)",
     "status": "Próximamente",
     "stockAvailable": null,
-    "stockLabel": "Previa coordinación · Consultar horarios",
+    "stockLabel": "Próximamente",
     "accentTag": "Con luces LED",
     "includes": [
       "Integración segura de luces LED cálidas",
@@ -205,9 +209,9 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "subtitle": "Producto emblema de Elixia & Kalari · «Vuelve a nacer».",
     "price": 37,
     "priceNote": "por botella",
-    "status": "Disponible",
-    "stockAvailable": 12,
-    "stockLabel": "12 disponibles",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
     "accentTag": "Emblema",
     "includes": [
       "Botella sellada de zumo de noni natural",

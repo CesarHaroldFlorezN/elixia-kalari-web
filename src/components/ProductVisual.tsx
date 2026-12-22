@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Armchair,
   Camera,
+  ChevronLeft,
+  ChevronRight,
   Flower2,
   GraduationCap,
   Leaf,
@@ -15,6 +18,47 @@ interface ProductVisualProps {
   imageIndex?: number;
   className?: string;
   showPhotoCountBadge?: boolean;
+  interactiveGallery?: boolean;
+  priority?: boolean;
+  onActiveIndexChange?: (idx: number) => void;
+}
+
+function OptimizedImage({
+  src,
+  alt,
+  priority,
+  className,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#ECECEF]">
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#F2F2F5] via-[#E8E8ED] to-[#F2F2F5]"
+        />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`h-full w-full select-none object-cover transition-opacity duration-300 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        } ${className ?? ''}`}
+      />
+    </div>
+  );
 }
 
 export function ProductVisual({
@@ -22,29 +66,194 @@ export function ProductVisual({
   imageIndex = 0,
   className = 'aspect-[4/3] w-full',
   showPhotoCountBadge = true,
+  interactiveGallery = false,
+  priority = false,
+  onActiveIndexChange,
 }: ProductVisualProps) {
-  const activeSrc = item.images[imageIndex];
+  const [activeIdx, setActiveIdx] = useState(imageIndex);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef({ down: false, startX: 0, startScroll: 0, moved: false });
+  const suppressClickRef = useRef(false);
 
+  useEffect(() => {
+    setActiveIdx(imageIndex);
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: imageIndex * trackRef.current.clientWidth, behavior: 'auto' });
+    }
+  }, [item.id, imageIndex]);
+
+  const totalPhotos = item.images.length;
+  const canSwipeInCard = interactiveGallery && totalPhotos > 1;
+
+  const goToSlide = (targetIdx: number) => {
+    const clamped = Math.max(0, Math.min(totalPhotos - 1, targetIdx));
+    setActiveIdx(clamped);
+    onActiveIndexChange?.(clamped);
+    const el = trackRef.current;
+    if (el) {
+      el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
+    }
+  };
+
+  const handleScroll = () => {
+    const el = trackRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const nextIdx = Math.round(el.scrollLeft / el.clientWidth);
+    if (nextIdx !== activeIdx && nextIdx >= 0 && nextIdx < totalPhotos) {
+      setActiveIdx(nextIdx);
+      onActiveIndexChange?.(nextIdx);
+    }
+  };
+
+  // Soporte de arrastre horizontal con mouse en PC además del swipe táctil nativo
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !trackRef.current) return;
+    dragStateRef.current = {
+      down: true,
+      startX: e.clientX,
+      startScroll: trackRef.current.scrollLeft,
+      moved: false,
+    };
+    trackRef.current.classList.add('is-dragging');
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    const el = trackRef.current;
+    if (!state.down || !el) return;
+    const delta = e.clientX - state.startX;
+    if (Math.abs(delta) > 8) {
+      state.moved = true;
+    }
+    el.scrollLeft = state.startScroll - delta;
+  };
+
+  const finishMouseDrag = () => {
+    const state = dragStateRef.current;
+    const el = trackRef.current;
+    if (!state.down || !el) return;
+    state.down = false;
+    el.classList.remove('is-dragging');
+    if (state.moved) {
+      suppressClickRef.current = true;
+      const target = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+      goToSlide(target);
+      setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 120);
+    }
+  };
+
+  // Caso 1: Galería multi-ángulo deslizable directa en tarjeta
+  if (canSwipeInCard) {
+    return (
+      <div
+        className={`group/gallery relative overflow-hidden bg-[#ECECEF] ${className}`}
+        onClickCapture={(e) => {
+          if (suppressClickRef.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+      >
+        <div
+          ref={trackRef}
+          onScroll={handleScroll}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={finishMouseDrag}
+          onMouseLeave={finishMouseDrag}
+          className="gallery-snap h-full w-full cursor-grab active:cursor-grabbing"
+          aria-label={`Galería deslizable de ${item.name}`}
+        >
+          {item.images.map((src, idx) => (
+            <div key={`${src}-${idx}`} className="gallery-slide">
+              <OptimizedImage
+                src={src}
+                alt={`${item.name} — vista ${idx + 1} de ${totalPhotos}`}
+                priority={priority && idx === 0}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Flechas discretas para cambiar ángulo sin abrir el modal */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            goToSlide(activeIdx === 0 ? totalPhotos - 1 : activeIdx - 1);
+          }}
+          aria-label="Ángulo anterior"
+          className="absolute top-1/2 left-2.5 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#1D1D1F] opacity-90 shadow-sm transition-opacity duration-200 hover:bg-white sm:opacity-0 sm:group-hover/gallery:opacity-100"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            goToSlide(activeIdx === totalPhotos - 1 ? 0 : activeIdx + 1);
+          }}
+          aria-label="Ángulo siguiente"
+          className="absolute top-1/2 right-2.5 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#1D1D1F] opacity-90 shadow-sm transition-opacity duration-200 hover:bg-white sm:opacity-0 sm:group-hover/gallery:opacity-100"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+
+        {/* Contador de ángulos arriba a la derecha */}
+        {showPhotoCountBadge && (
+          <span className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-semibold text-white">
+            <Camera className="h-3 w-3" />
+            {activeIdx + 1} / {totalPhotos}
+          </span>
+        )}
+
+        {/* Puntos indicadores estilo Apple abajo al centro */}
+        <div
+          className="absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-1.5"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-1.5 rounded-full bg-black/38 px-2.5 py-1">
+            {item.images.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`Ver ángulo ${idx + 1}`}
+                onClick={() => goToSlide(idx)}
+                className={`h-1.5 rounded-full transition-all duration-200 ${
+                  idx === activeIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/85'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Caso 2: Una sola foto real (o vista estática controlada)
+  const activeSrc = item.images[imageIndex];
   if (activeSrc) {
     return (
-      <div className={`relative overflow-hidden bg-[#F5F5F7] ${className}`}>
-        <img
+      <div className={`relative overflow-hidden bg-[#ECECEF] ${className}`}>
+        <OptimizedImage
           src={activeSrc}
           alt={item.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          priority={priority}
+          className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
-        {showPhotoCountBadge && item.images.length > 1 && (
+        {showPhotoCountBadge && totalPhotos > 1 && (
           <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white">
             <Camera className="h-3 w-3" />
-            {item.images.length} fotos
+            {totalPhotos} fotos
           </span>
         )}
       </div>
     );
   }
 
-  // Estudio minimalista ligero (cero blur-3xl ni backdrop-blur pesados para fluidez 120Hz)
+  // Caso 3: Estudio minimalista ligero cuando aún no hay fotos cargadas
   const studioStyles = (() => {
     if (item.division === 'elixia') {
       return {
@@ -117,7 +326,6 @@ export function ProductVisual({
     <div
       className={`relative flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br ${studioStyles.bg} ${className}`}
     >
-      {/* Halo ligero sin Gaussian blur */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -129,7 +337,7 @@ export function ProductVisual({
       />
 
       <div
-        className={`relative flex h-20 w-20 items-center justify-center rounded-[24px] border shadow-xs transition-transform duration-500 ease-out group-hover:scale-105 ${
+        className={`relative flex h-20 w-20 items-center justify-center rounded-[24px] border shadow-xs transition-transform duration-300 ease-out group-hover:scale-105 ${
           isDark ? 'bg-white/10' : 'bg-white/90'
         } ${studioStyles.ring}`}
       >

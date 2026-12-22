@@ -31,6 +31,12 @@ export function App() {
   const [activeTab, setActiveTab] = useState<PublicTab>(tabFromHash);
   const [decorFilter, setDecorFilter] = useState<DecorSubcategory>('todos');
   const [selectedProduct, setSelectedProduct] = useState<PublicCatalogItem | null>(null);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
+
+  const handleOpenProduct = (item: PublicCatalogItem, photoIdx = 0) => {
+    setSelectedPhotoIndex(photoIdx);
+    setSelectedProduct(item);
+  };
 
   // Render instantáneo con fallback estático + actualización en vivo desde Supabase (solo lectura)
   const [catalog, setCatalog] = useState<PublicCatalogItem[]>(() => getFallbackCatalog());
@@ -86,7 +92,7 @@ export function App() {
               config={siteConfig}
               featuredItems={featuredItems}
               onNavigate={navigate}
-              onSelectProduct={setSelectedProduct}
+              onSelectProduct={handleOpenProduct}
             />
           )}
 
@@ -97,7 +103,7 @@ export function App() {
               config={siteConfig}
               decorFilter="todos"
               onChangeDecorFilter={setDecorFilter}
-              onSelectProduct={setSelectedProduct}
+              onSelectProduct={handleOpenProduct}
             />
           )}
 
@@ -108,7 +114,7 @@ export function App() {
               config={siteConfig}
               decorFilter={decorFilter}
               onChangeDecorFilter={setDecorFilter}
-              onSelectProduct={setSelectedProduct}
+              onSelectProduct={handleOpenProduct}
             />
           )}
 
@@ -119,7 +125,7 @@ export function App() {
               config={siteConfig}
               decorFilter="todos"
               onChangeDecorFilter={setDecorFilter}
-              onSelectProduct={setSelectedProduct}
+              onSelectProduct={handleOpenProduct}
               onOpenTeachingCard={() => navigate('docencia')}
             />
           )}
@@ -153,6 +159,7 @@ export function App() {
 
       <ProductModal
         item={selectedProduct}
+        initialPhotoIndex={selectedPhotoIndex}
         config={siteConfig}
         onClose={() => setSelectedProduct(null)}
       />

@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import type { BrandDivision, DecorSubcategory, PublicCatalogItem, PublicSiteConfig } from '../types';
 import { DIVISION_STYLES } from '../config/siteConfig';
-import { handleSpotlightMove } from '../hooks/useMotionEffects';
 import { buildWhatsappUrl, formatPEN } from '../utils/format';
 import { ProductVisual } from './ProductVisual';
 
@@ -24,7 +23,7 @@ interface ProductShowcaseViewProps {
   config: PublicSiteConfig;
   decorFilter: DecorSubcategory;
   onChangeDecorFilter: (sub: DecorSubcategory) => void;
-  onSelectProduct: (item: PublicCatalogItem) => void;
+  onSelectProduct: (item: PublicCatalogItem, photoIdx?: number) => void;
   onOpenTeachingCard?: () => void;
 }
 
@@ -49,6 +48,7 @@ export function ProductShowcaseView({
   const style = DIVISION_STYLES[division];
   const segContainerRef = useRef<HTMLDivElement | null>(null);
   const segBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const cardPhotoIdxRef = useRef<Record<string, number>>({});
   const [segPill, setSegPill] = useState({ x: 0, y: 0, width: 0, height: 0, visible: false });
 
   const visibleItems =
@@ -88,13 +88,6 @@ export function ProductShowcaseView({
       : `Hola ${style.name}, deseo consultar por *${item.name}* (${formatPEN(item.price)}).`;
     window.open(buildWhatsappUrl(config.whatsappNumber, msg), '_blank', 'noopener,noreferrer');
   };
-
-  const glowByDivision =
-    division === 'elixia'
-      ? 'rgba(28, 58, 46, 0.14)'
-      : division === 'aprende'
-        ? 'rgba(29, 53, 87, 0.14)'
-        : 'rgba(142, 62, 53, 0.14)';
 
   return (
     <div className="bg-white pb-24">
@@ -182,18 +175,20 @@ export function ProductShowcaseView({
           {visibleItems.map((item, idx) => (
             <article
               key={item.id}
-              onClick={() => onSelectProduct(item)}
-              onMouseMove={handleSpotlightMove}
-              style={
-                {
-                  '--glow': glowByDivision,
-                  '--stagger': `${idx * 75}ms`,
-                } as CSSProperties
-              }
-              className="bento-card card-filter-enter group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border border-black/[0.04] bg-[#F5F5F7] hover:shadow-xl"
+              onClick={() => onSelectProduct(item, cardPhotoIdxRef.current[item.id] ?? 0)}
+              style={{ '--stagger': `${Math.min(idx, 6) * 45}ms` } as CSSProperties}
+              className="product-card card-filter-enter group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border border-black/[0.05] bg-[#F5F5F7] shadow-xs"
             >
               <div>
-                <ProductVisual item={item} className="aspect-[4/3] w-full" />
+                <ProductVisual
+                  item={item}
+                  className="aspect-[4/3] w-full"
+                  interactiveGallery
+                  priority={idx < 3}
+                  onActiveIndexChange={(pIdx) => {
+                    cardPhotoIdxRef.current[item.id] = pIdx;
+                  }}
+                />
 
                 <div className="relative z-10 p-6 pb-4">
                   {/* Disponibilidad / stock claro */}

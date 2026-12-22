@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -14,30 +14,98 @@ import { ProductVisual } from './ProductVisual';
 
 interface ProductModalProps {
   item: PublicCatalogItem | null;
+  initialPhotoIndex?: number;
   config: PublicSiteConfig;
   onClose: () => void;
 }
 
-export function ProductModal({ item, config, onClose }: ProductModalProps) {
-  const [activePhoto, setActivePhoto] = useState(0);
+export function ProductModal({
+  item,
+  initialPhotoIndex = 0,
+  config,
+  onClose,
+}: ProductModalProps) {
+  const [activePhoto, setActivePhoto] = useState(initialPhotoIndex);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef({ down: false, startX: 0, startScroll: 0 });
+
+  const totalPhotos = item?.images.length ?? 0;
+  const hasMultiplePhotos = totalPhotos > 1;
+
+  const scrollToPhoto = (idx: number, smooth = true) => {
+    if (!item || totalPhotos === 0) return;
+    const clamped = ((idx % totalPhotos) + totalPhotos) % totalPhotos;
+    setActivePhoto(clamped);
+    const el = trackRef.current;
+    if (el) {
+      el.scrollTo({ left: clamped * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    }
+  };
 
   useEffect(() => {
-    setActivePhoto(0);
-  }, [item?.id]);
+    if (!item) return;
+    const safeStart = Math.max(0, Math.min(item.images.length - 1, initialPhotoIndex));
+    setActivePhoto(safeStart);
+    requestAnimationFrame(() => {
+      const el = trackRef.current;
+      if (el) {
+        el.scrollTo({ left: safeStart * el.clientWidth, behavior: 'auto' });
+      }
+    });
+  }, [item?.id, initialPhotoIndex]);
 
   useEffect(() => {
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if (hasMultiplePhotos && e.key === 'ArrowRight') {
+        scrollToPhoto(activePhoto + 1);
+      }
+      if (hasMultiplePhotos && e.key === 'ArrowLeft') {
+        scrollToPhoto(activePhoto - 1);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [item, onClose]);
+  }, [item, onClose, hasMultiplePhotos, activePhoto]);
 
   if (!item) return null;
 
   const divStyle = DIVISION_STYLES[item.division];
-  const hasMultiplePhotos = item.images.length > 1;
+
+  const handleScroll = () => {
+    const el = trackRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    if (idx !== activePhoto && idx >= 0 && idx < totalPhotos) {
+      setActivePhoto(idx);
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!hasMultiplePhotos || e.button !== 0 || !trackRef.current) return;
+    dragRef.current = {
+      down: true,
+      startX: e.clientX,
+      startScroll: trackRef.current.scrollLeft,
+    };
+    trackRef.current.classList.add('is-dragging');
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = trackRef.current;
+    if (!dragRef.current.down || !el) return;
+    el.scrollLeft = dragRef.current.startScroll - (e.clientX - dragRef.current.startX);
+  };
+
+  const finishMouseDrag = () => {
+    const el = trackRef.current;
+    if (!dragRef.current.down || !el) return;
+    dragRef.current.down = false;
+    el.classList.remove('is-dragging');
+    const nearest = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    scrollToPhoto(nearest, true);
+  };
 
   const handleConsult = () => {
     const isClassOrService = item.division === 'aprende' || item.stockAvailable === null;
@@ -53,78 +121,133 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
 
   return (
     <div
-      className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
+      className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={item.name}
     >
       <div
-        className="modal-card-in relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[32px] bg-white shadow-2xl"
+        className="modal-card-in relative max-h-[92vh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-[32px] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar detalle"
-          className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7]/90 text-[#1D1D1F] backdrop-blur-md transition-transform duration-200 hover:scale-105 hover:bg-[#E8E8ED]"
+          className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F5F7] text-[#1D1D1F] shadow-sm transition-transform duration-200 hover:scale-105 hover:bg-[#E8E8ED]"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="grid md:grid-cols-12">
-          {/* Galería izquierda con cross-fade suave entre fotos */}
+          {/* Galería multi-ángulo deslizable (swipe táctil + arrastre mouse + teclado) */}
           <div className="bg-[#F5F5F7] p-6 md:col-span-6 md:flex md:flex-col md:justify-between">
-            <div className="relative overflow-hidden rounded-2xl">
-              <div key={activePhoto} className="photo-fade-in">
+            <div className="relative overflow-hidden rounded-2xl bg-[#ECECEF]">
+              {totalPhotos > 0 ? (
+                <div
+                  ref={trackRef}
+                  onScroll={handleScroll}
+                  onMouseDown={handleMouseDown}
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={finishMouseDrag}
+                  onMouseLeave={finishMouseDrag}
+                  className={`gallery-snap aspect-[4/3] w-full ${
+                    hasMultiplePhotos ? 'cursor-grab active:cursor-grabbing' : ''
+                  }`}
+                >
+                  {item.images.map((src, idx) => (
+                    <div key={`${src}-${idx}`} className="gallery-slide">
+                      <img
+                        src={src}
+                        alt={`${item.name} — ángulo ${idx + 1} de ${totalPhotos}`}
+                        draggable={false}
+                        loading={idx === activePhoto ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="h-full w-full select-none object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
                 <ProductVisual
                   item={item}
-                  imageIndex={activePhoto}
+                  imageIndex={0}
                   className="aspect-[4/3] w-full"
                   showPhotoCountBadge={false}
                 />
-              </div>
+              )}
 
               {hasMultiplePhotos && (
                 <>
+                  <span className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white">
+                    {activePhoto + 1} / {totalPhotos}
+                  </span>
+
                   <button
                     type="button"
-                    onClick={() =>
-                      setActivePhoto((prev) => (prev - 1 + item.images.length) % item.images.length)
-                    }
-                    className="absolute top-1/2 left-3 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] shadow-sm backdrop-blur-md transition-transform hover:scale-105 hover:bg-white"
-                    aria-label="Foto anterior"
+                    onClick={() => scrollToPhoto(activePhoto - 1)}
+                    className="absolute top-1/2 left-3 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/92 text-[#1D1D1F] shadow-md transition-transform hover:scale-105 hover:bg-white"
+                    aria-label="Ángulo anterior"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActivePhoto((prev) => (prev + 1) % item.images.length)}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#1D1D1F] shadow-sm backdrop-blur-md transition-transform hover:scale-105 hover:bg-white"
-                    aria-label="Foto siguiente"
+                    onClick={() => scrollToPhoto(activePhoto + 1)}
+                    className="absolute top-1/2 right-3 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/92 text-[#1D1D1F] shadow-md transition-transform hover:scale-105 hover:bg-white"
+                    aria-label="Ángulo siguiente"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
+
+                  {/* Puntos indicadores */}
+                  <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center">
+                    <div className="flex items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1">
+                      {item.images.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-label={`Ir al ángulo ${idx + 1}`}
+                          onClick={() => scrollToPhoto(idx)}
+                          className={`h-1.5 rounded-full transition-all duration-200 ${
+                            activePhoto === idx ? 'w-5 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/85'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </>
               )}
             </div>
 
             {hasMultiplePhotos && (
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-                {item.images.map((src, idx) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => setActivePhoto(idx)}
-                    className={`h-14 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-300 ${
-                      activePhoto === idx
-                        ? 'scale-105 border-[#1D1D1F]'
-                        : 'border-transparent opacity-65 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={src} alt={`${item.name} ${idx + 1}`} className="h-full w-full object-cover" />
-                  </button>
-                ))}
+              <div className="mt-4 space-y-2">
+                <p className="text-center text-[11px] font-medium text-[#6E6E73]">
+                  Desliza la foto o toca una miniatura para ver cada ángulo
+                </p>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {item.images.map((src, idx) => (
+                    <button
+                      key={`${src}-${idx}`}
+                      type="button"
+                      onClick={() => scrollToPhoto(idx)}
+                      className={`h-14 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-transform duration-200 ${
+                        activePhoto === idx
+                          ? 'scale-105 border-[#1D1D1F]'
+                          : 'border-transparent opacity-65 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={src}
+                        alt={`${item.name} miniatura ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
