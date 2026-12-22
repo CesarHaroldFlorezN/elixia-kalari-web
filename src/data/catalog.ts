@@ -1,341 +1,218 @@
 import type { PublicCatalogItem } from '../types';
 
-/**
- * Catálogo PÚBLICO de Elixia & Kalari.
- * Para agregar fotos reales: guarda tus imágenes en public/fotos/... y agrégalas en `images: [...]`.
- * Este archivo también se puede regenerar automáticamente desde Kalari Control (elixia-kalari-admin).
- */
+// Generado automáticamente desde Kalari Control (SOLO productos publicados; CERO costos ni recetas privadas)
 export const PUBLIC_CATALOG: PublicCatalogItem[] = [
-  // ===================== KALARI DECOR — FLORES Y PLANTAS GIGANTES =====================
   {
-    id: 'kd-lirios-7',
-    division: 'decor',
-    subcategory: 'flores-plantas',
-    name: 'Paquete 7 Lirios Gigantes',
-    subtitle: 'Set artesanal de gran formato listo para eventos, bodas y vitrinas.',
-    price: 250,
-    priceNote: 'por paquete (1 grupo)',
-    status: 'Bajo pedido',
-    stockAvailable: 3,
-    stockLabel: 'Cupos disponibles esta semana',
-    accentTag: 'Más pedido',
-    includes: [
-      '7 lirios gigantes elaborados a mano (color a elegir)',
-      '7 tallos / palos de soporte estructural',
-      '1 set de follaje decorativo',
+    "id": "kd-lirios-7",
+    "division": "decor",
+    "subcategory": "flores-plantas",
+    "name": "Paquete 7 Lirios Gigantes (Base Cemento)",
+    "subtitle": "7 lirios gigantes + base cemento 7 ramas + follaje.",
+    "price": 250,
+    "priceNote": "por paquete",
+    "status": "Disponible",
+    "stockAvailable": 2,
+    "stockLabel": "2 disponibles",
+    "accentTag": "Más pedido",
+    "includes": [
+      "7 lirios gigantes elaborados a mano",
+      "1 base de cemento con 7 tallos/ramas",
+      "1 pack de follaje de base"
     ],
-    excludes: [
-      'Otras especies florales (no incluye girasoles ni flores adicionales)',
-      'Instalación en lugar del evento (se cotiza aparte)',
-      'Envío / delivery fuera del local Jr. Pardo 330',
+    "excludes": [
+      "Otras especies florales (no incluye girasoles)",
+      "Instalación o delivery fuera de Jr. Pardo 330"
     ],
-    images: [],
+    "images": []
   },
   {
-    id: 'kd-girasoles-3',
-    division: 'decor',
-    subcategory: 'flores-plantas',
-    name: 'Arreglo 3 Girasoles Gigantes (Base Cemento)',
-    subtitle: 'Composición solar compacta y estable para cumpleaños, sesiones y vitrinas.',
-    price: 150,
-    priceNote: 'por set',
-    status: 'Disponible',
-    stockAvailable: 2,
-    stockLabel: 'Disponibles para armar hoy',
-    accentTag: 'Stock verificado',
-    includes: [
-      '3 girasoles gigantes artesanales',
-      '1 base de cemento con 3 ramas/tallos',
-      'Follaje decorativo de base',
+    "id": "kd-girasoles-3",
+    "division": "decor",
+    "subcategory": "flores-plantas",
+    "name": "Arreglo 3 Girasoles Gigantes (Base Cemento)",
+    "subtitle": "3 girasoles gigantes + base cemento 3 ramas + follaje.",
+    "price": 150,
+    "priceNote": "por set",
+    "status": "Disponible",
+    "stockAvailable": 2,
+    "stockLabel": "2 disponibles",
+    "accentTag": "Stock automático",
+    "includes": [
+      "3 girasoles gigantes artesanales",
+      "1 base de cemento con 3 ramas/tallos",
+      "Follaje de base (1/2 pack)"
     ],
-    excludes: [
-      'Maceta decorativa exterior (disponible como opción aparte)',
-      'Envío / delivery fuera de Jr. Pardo 330',
+    "excludes": [
+      "Maceta exterior",
+      "Delivery fuera de tienda"
     ],
-    images: [],
+    "images": []
   },
   {
-    id: 'kd-plantas-gigantes',
-    division: 'decor',
-    subcategory: 'flores-plantas',
-    name: 'Plantas y Hojas Gigantes',
-    subtitle: 'Follaje tropical y plantas decorativas gigantes para fondos y escenarios.',
-    price: 180,
-    priceNote: 'por set',
-    status: 'Bajo pedido',
-    stockAvailable: 4,
-    stockLabel: 'Sets disponibles',
-    accentTag: 'Gran formato',
-    includes: [
-      'Composición de plantas y hojas gigantes escénicas',
-      'Tallos y soportes moldeables',
-      'Acabado botánico a elección',
+    "id": "kd-madera-600",
+    "division": "decor",
+    "subcategory": "madera",
+    "name": "Mobiliario Decorativo de Madera — Edición Especial",
+    "subtitle": "Pieza artesanal llamativa en madera (silla / banca / columpio).",
+    "price": 600,
+    "priceNote": "entrega inmediata",
+    "status": "Disponible",
+    "stockAvailable": 1,
+    "stockLabel": "1 disponibles",
+    "accentTag": "Stock en tienda",
+    "includes": [
+      "1 pieza artesanal de madera lista para entrega",
+      "Estructura sólida y acabado decorativo"
     ],
-    excludes: [
-      'Flores gigantes (se cotizan por paquete separado)',
-      'Montaje en escenario',
+    "excludes": [
+      "Transporte fuera de Jr. Pardo 330",
+      "Decoración floral o luces extra"
     ],
-    images: [],
-  },
-
-  // ===================== KALARI DECOR — ARTÍCULOS Y MOBILIARIO DE MADERA =====================
-  {
-    id: 'kd-madera-600',
-    division: 'decor',
-    subcategory: 'madera',
-    name: 'Mobiliario Decorativo de Madera — Edición Especial',
-    subtitle: 'Pieza artesanal llamativa en madera (banca / columpio / silla decorativa) para terrazas, fotos y eventos.',
-    price: 600,
-    priceNote: 'entrega inmediata',
-    status: 'Disponible',
-    stockAvailable: 1,
-    stockLabel: 'En stock inmediato',
-    accentTag: 'Stock en tienda',
-    includes: [
-      '1 pieza de madera artesanal terminada y lista para entrega',
-      'Estructura sólida con acabado decorativo',
-      'Revisión presencial en Jr. Pardo 330',
-    ],
-    excludes: [
-      'Transporte / flete fuera del local (se coordina aparte)',
-      'Decoración floral o iluminación extra (cotizable aparte)',
-    ],
-    images: [],
+    "images": []
   },
   {
-    id: 'kd-madera-400',
-    division: 'decor',
-    subcategory: 'madera',
-    name: 'Silla / Banca Decorativa de Madera — Modelo Clásico',
-    subtitle: 'Diseño llamativo en madera ideal para jardines, locales, sesiones y hogar.',
-    price: 400,
-    priceNote: 'entrega inmediata',
-    status: 'Disponible',
-    stockAvailable: 1,
-    stockLabel: 'En stock inmediato',
-    accentTag: 'Stock en tienda',
-    includes: [
-      '1 pieza artesanal de madera lista para entrega',
-      'Acabado resistente y estable',
-      'Disponible para ver en Jr. Pardo 330',
+    "id": "kd-madera-400",
+    "division": "decor",
+    "subcategory": "madera",
+    "name": "Silla / Banca Decorativa de Madera — Modelo Clásico",
+    "subtitle": "Diseño llamativo en madera ideal para terrazas, fotos y locales.",
+    "price": 400,
+    "priceNote": "entrega inmediata",
+    "status": "Disponible",
+    "stockAvailable": 1,
+    "stockLabel": "1 disponibles",
+    "accentTag": "Stock en tienda",
+    "includes": [
+      "1 pieza artesanal de madera lista para entrega",
+      "Acabado estable y resistente"
     ],
-    excludes: [
-      'Traslado / delivery fuera de tienda',
-      'Accesorios adicionales no detallados',
+    "excludes": [
+      "Transporte fuera del local"
     ],
-    images: [],
-  },
-
-  // ===================== KALARI DECOR — DECORACIONES CON ELECTRICIDAD / ILUMINACIÓN =====================
-  {
-    id: 'kd-iluminacion-arreglos',
-    division: 'decor',
-    subcategory: 'iluminacion',
-    name: 'Decoraciones con Iluminación Eléctrica y LED',
-    subtitle: 'Flores gigantes iluminadas, guirnaldas cálidas, letreros y estructuras con luces para eventos nocturnos.',
-    price: 120,
-    priceNote: 'desde (cotizable)',
-    status: 'Próximamente',
-    stockAvailable: null,
-    stockLabel: 'Nueva línea · Próximamente',
-    accentTag: 'Con luces LED',
-    includes: [
-      'Integración segura de luces LED cálidas o decorativas',
-      'Adaptable a flores gigantes, arcos y mobiliario de madera',
-      'Asesoría según tipo de evento y punto eléctrico',
-    ],
-    excludes: [
-      'Extensiones eléctricas de larga distancia no acordadas',
-      'Instalación compleja en altura (se cotiza aparte)',
-    ],
-    images: [],
-  },
-
-  // ===================== KALARI DECOR — ALQUILER DE DISFRACES =====================
-  {
-    id: 'kd-disfraz-infantil',
-    division: 'decor',
-    subcategory: 'disfraces',
-    name: 'Alquiler de Disfraces Infantiles',
-    subtitle: 'Trajes temáticos y escolares limpios, revisados y listos para usar.',
-    price: 45,
-    priceNote: 'por 48 horas',
-    status: 'Disponible',
-    stockAvailable: 10,
-    stockLabel: 'Modelos en stock',
-    accentTag: 'Alquiler',
-    includes: [
-      'Traje completo limpio según talla disponible',
-      'Accesorios base detallados al entregar',
-      'Plazo estándar de 48 horas',
-    ],
-    excludes: [
-      'Garantía reembolsable (se devuelve al retornar el traje en buen estado)',
-      'Daños severos o pérdida de accesorios',
-    ],
-    images: [],
+    "images": []
   },
   {
-    id: 'kd-disfraz-adulto',
-    division: 'decor',
-    subcategory: 'disfraces',
-    name: 'Alquiler de Disfraces Adultos',
-    subtitle: 'Opciones temáticas para fiestas, eventos especiales y presentaciones.',
-    price: 65,
-    priceNote: 'por 48 horas',
-    status: 'Disponible',
-    stockAvailable: 6,
-    stockLabel: 'Modelos en stock',
-    accentTag: 'Alquiler',
-    includes: [
-      'Disfraz completo en talla seleccionada',
-      'Limpieza estándar posterior al uso normal',
+    "id": "kd-iluminacion-arreglos",
+    "division": "decor",
+    "subcategory": "iluminacion",
+    "name": "Decoraciones con Iluminación Eléctrica y LED",
+    "subtitle": "Flores gigantes iluminadas, guirnaldas cálidas y piezas con luces.",
+    "price": 120,
+    "priceNote": "desde (cotizable)",
+    "status": "Próximamente",
+    "stockAvailable": null,
+    "stockLabel": "Próximamente",
+    "accentTag": "Con luces LED",
+    "includes": [
+      "Integración segura de luces LED cálidas",
+      "Adaptable a flores gigantes y muebles"
     ],
-    excludes: [
-      'Depósito de garantía reembolsable contra devolución',
-      'Penalidad por retraso fuera de fecha',
+    "excludes": [
+      "Extensiones largas no acordadas",
+      "Instalación en altura"
     ],
-    images: [],
-  },
-
-  // ===================== KALARI DECOR — INSUMOS =====================
-  {
-    id: 'kd-insumos-kit',
-    division: 'decor',
-    subcategory: 'insumos',
-    name: 'Kit de Insumos para Flores Gigantes',
-    subtitle: 'Materiales base seleccionados para crear tus propias flores y arreglos.',
-    price: 85,
-    priceNote: 'por kit',
-    status: 'Disponible',
-    stockAvailable: 8,
-    stockLabel: 'En stock en tienda',
-    accentTag: 'Insumos',
-    includes: [
-      'Láminas base para pétalos y hojas',
-      'Tallos flexibles y cinta floral',
-      'Accesorios de unión según presentación',
-    ],
-    excludes: [
-      'Herramientas eléctricas (pistola de silicona)',
-      'Clase guiada (disponible en Kalari Aprende)',
-    ],
-    images: [],
+    "images": []
   },
   {
-    id: 'kd-insumos-tallos',
-    division: 'decor',
-    subcategory: 'insumos',
-    name: 'Bases con Maceta / Cemento y Tallos',
-    subtitle: 'Bases estructurales para 3, 5 y 7 flores gigantes + follaje de relleno.',
-    price: 45,
-    priceNote: 'desde',
-    status: 'Disponible',
-    stockAvailable: 12,
-    stockLabel: 'En stock en tienda',
-    accentTag: 'Venta directa',
-    includes: [
-      'Bases de cemento o maceta con tallos estructurales (3, 5 o 7 ramas)',
-      'Opción de follaje / flores pequeñas de base',
+    "id": "kd-disfraz-infantil",
+    "division": "decor",
+    "subcategory": "disfraces",
+    "name": "Alquiler de Disfraces Infantiles",
+    "subtitle": "Trajes temáticos limpios y revisados por 48 horas.",
+    "price": 45,
+    "priceNote": "por 48 horas",
+    "status": "Disponible",
+    "stockAvailable": 10,
+    "stockLabel": "10 disponibles",
+    "accentTag": "Alquiler",
+    "includes": [
+      "Traje completo limpio según talla",
+      "Accesorios base"
     ],
-    excludes: ['Flores gigantes terminadas'],
-    images: [],
-  },
-
-  // ===================== ELIXIA & KALARI — BIENESTAR =====================
-  {
-    id: 'ek-noni',
-    division: 'elixia',
-    name: 'Zumo de Noni Artesanal',
-    subtitle: 'Nuestro producto emblema. Ritual natural diario para volver a nacer.',
-    price: 37,
-    priceNote: 'por botella',
-    status: 'Disponible',
-    stockAvailable: 12,
-    stockLabel: 'Unidades en stock',
-    accentTag: 'Emblema',
-    includes: [
-      'Botella sellada de zumo de noni natural',
-      'Guía breve de consumo y conservación',
+    "excludes": [
+      "Garantía reembolsable aparte"
     ],
-    excludes: ['Envío fuera de San Ramón (se coordina aparte)'],
-    images: [],
+    "images": []
   },
   {
-    id: 'ek-linea-botanica',
-    division: 'elixia',
-    name: 'Colección Botánica Elixia',
-    subtitle: 'Aceite Mágico, Raíz y Alivio, Antiparasitario Shot y Gotas 30 ml.',
-    price: 45,
-    priceNote: 'desde',
-    status: 'Próximamente',
-    stockAvailable: null,
-    stockLabel: 'Lanzamiento próximo',
-    accentTag: 'Próxima colección',
-    includes: [
-      'Fórmulas naturales seleccionadas con presentación sellada',
-      'Recomendaciones claras de uso diario',
+    "id": "kd-disfraz-adulto",
+    "division": "decor",
+    "subcategory": "disfraces",
+    "name": "Alquiler de Disfraces Adultos",
+    "subtitle": "Modelos temáticos para eventos y comparsas.",
+    "price": 65,
+    "priceNote": "por 48 horas",
+    "status": "Disponible",
+    "stockAvailable": 6,
+    "stockLabel": "6 disponibles",
+    "accentTag": "Alquiler",
+    "includes": [
+      "Disfraz completo en talla seleccionada",
+      "Limpieza estándar incluida"
     ],
-    excludes: ['No sustituye tratamiento médico'],
-    images: [],
-  },
-
-  // ===================== KALARI APRENDE =====================
-  {
-    id: 'ka-excel-bi',
-    division: 'aprende',
-    name: 'Excel Avanzado, Power Query y Power BI',
-    subtitle: 'Aprende con casos reales de reportes, dashboards y finanzas.',
-    price: 60,
-    priceNote: 'por sesión',
-    status: 'Disponible',
-    stockAvailable: 5,
-    stockLabel: 'Cupos semanales disponibles',
-    accentTag: 'Presencial o Virtual',
-    includes: [
-      'Sesión práctica 1 a 1 o grupo reducido',
-      'Plantillas y archivos reales de trabajo',
-      'Seguimiento de dudas',
+    "excludes": [
+      "Depósito de garantía reembolsable"
     ],
-    excludes: ['Licencias de software de pago'],
-    images: [],
+    "images": []
   },
   {
-    id: 'ka-finanzas-sistemas',
-    division: 'aprende',
-    name: 'Asesoría en Administración, Finanzas y Sistemas',
-    subtitle: 'Reforzamiento universitario, modelamiento financiero, SQL y programación.',
-    price: 60,
-    priceNote: 'por sesión',
-    status: 'Disponible',
-    stockAvailable: 5,
-    stockLabel: 'Cupos disponibles',
-    accentTag: 'Asesoría directa',
-    includes: [
-      'Explicación clara paso a paso',
-      'Resolución guiada de ejercicios y proyectos',
-      'Modalidad en Jr. Pardo 330 o virtual',
+    "id": "ek-noni",
+    "division": "elixia",
+    "name": "Zumo de Noni Artesanal",
+    "subtitle": "Producto emblema de Elixia & Kalari · «Vuelve a nacer».",
+    "price": 37,
+    "priceNote": "por botella",
+    "status": "Disponible",
+    "stockAvailable": 12,
+    "stockLabel": "12 disponibles",
+    "accentTag": "Emblema",
+    "includes": [
+      "Botella sellada de zumo de noni natural",
+      "Guía de consumo"
     ],
-    excludes: ['Suplantación en exámenes (solo formación ética)'],
-    images: [],
+    "excludes": [
+      "Envío fuera de San Ramón"
+    ],
+    "images": []
   },
   {
-    id: 'ka-taller-flores',
-    division: 'aprende',
-    name: 'Taller Práctico de Flores Gigantes',
-    subtitle: 'Domina desde cero el diseño, armado y acabado de flores gigantes.',
-    price: 120,
-    priceNote: 'taller completo',
-    status: 'Bajo pedido',
-    stockAvailable: 6,
-    stockLabel: 'Cupos por grupo',
-    accentTag: 'Taller presencial',
-    includes: [
-      'Sesión presencial guiada en Jr. Pardo 330',
-      'Moldes base y técnica de armado estructural',
-      'Guía de insumos y acabados',
+    "id": "ka-excel-bi",
+    "division": "aprende",
+    "name": "Excel Avanzado, Power Query y Power BI",
+    "subtitle": "Clases prácticas con reportes, dashboards y finanzas.",
+    "price": 60,
+    "priceNote": "por sesión",
+    "status": "Disponible",
+    "stockAvailable": 5,
+    "stockLabel": "5 disponibles",
+    "accentTag": "Presencial o Virtual",
+    "includes": [
+      "Sesión práctica 1 a 1 o grupo reducido",
+      "Plantillas reales"
     ],
-    excludes: ['Insumos extra fuera del kit base del taller'],
-    images: [],
+    "excludes": [
+      "Licencias de software"
+    ],
+    "images": []
   },
+  {
+    "id": "ka-taller-flores",
+    "division": "aprende",
+    "name": "Taller Práctico de Flores Gigantes",
+    "subtitle": "Aprende desde cero a diseñar y armar flores gigantes.",
+    "price": 120,
+    "priceNote": "por taller",
+    "status": "Disponible",
+    "stockAvailable": 6,
+    "stockLabel": "6 disponibles",
+    "accentTag": "Taller presencial",
+    "includes": [
+      "Sesión guiada en Jr. Pardo 330",
+      "Kit de moldes y separata"
+    ],
+    "excludes": [
+      "Insumos adicionales"
+    ],
+    "images": []
+  }
 ];
