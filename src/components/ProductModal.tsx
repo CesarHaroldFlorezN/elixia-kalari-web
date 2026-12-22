@@ -40,9 +40,14 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
   const hasMultiplePhotos = item.images.length > 1;
 
   const handleConsult = () => {
-    const msg = `Hola ${divStyle.name}, me interesa *${item.name}* (${formatPEN(item.price)}${
-      item.priceNote ? ` ${item.priceNote}` : ''
-    }). ¿Podrían brindarme más detalles y disponibilidad?`;
+    const isClassOrService = item.division === 'aprende' || item.stockAvailable === null;
+    const msg = isClassOrService
+      ? `Hola ${divStyle.name}, quisiera consultar horarios y disponibilidad para *${item.name}* (${formatPEN(item.price)}${
+          item.priceNote ? ` ${item.priceNote}` : ''
+        }).`
+      : `Hola ${divStyle.name}, me interesa *${item.name}* (${formatPEN(item.price)}${
+          item.priceNote ? ` ${item.priceNote}` : ''
+        }). ¿Podrían brindarme más detalles y disponibilidad?`;
     window.open(buildWhatsappUrl(config.whatsappNumber, msg), '_blank', 'noopener,noreferrer');
   };
 
@@ -163,7 +168,7 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
                     }`}
                   />
                   {item.stockAvailable !== null && item.stockAvailable > 0
-                    ? `${item.stockAvailable} disponibles · ${item.status}`
+                    ? `${item.stockAvailable} ${item.stockAvailable === 1 ? 'disponible' : 'disponibles'} · ${item.status}`
                     : item.stockLabel || item.status}
                 </div>
               </div>
@@ -208,7 +213,9 @@ export function ProductModal({ item, config, onClose }: ProductModalProps) {
                 className="cta-shimmer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-6 py-3.5 text-sm font-medium text-white transition-transform duration-300 hover:scale-[1.01] hover:bg-black"
               >
                 <MessageCircle className="h-4 w-4 text-[#4ADE80]" />
-                Consultar o reservar por WhatsApp
+                {item.division === 'aprende'
+                  ? 'Consultar horarios y clases por WhatsApp'
+                  : 'Consultar o reservar por WhatsApp'}
               </button>
               <p className="mt-2.5 text-center text-[11px] text-[#86868B]">
                 Atención presencial en {config.address}, San Ramón

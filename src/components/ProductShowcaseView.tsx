@@ -82,7 +82,10 @@ export function ProductShowcaseView({
 
   const handleQuickWhatsapp = (e: React.MouseEvent, item: PublicCatalogItem) => {
     e.stopPropagation();
-    const msg = `Hola ${style.name}, deseo consultar por *${item.name}* (${formatPEN(item.price)}).`;
+    const isClassOrService = division === 'aprende' || item.stockAvailable === null;
+    const msg = isClassOrService
+      ? `Hola ${style.name}, quisiera consultar horarios, modalidad y disponibilidad para *${item.name}* (${formatPEN(item.price)}).`
+      : `Hola ${style.name}, deseo consultar por *${item.name}* (${formatPEN(item.price)}).`;
     window.open(buildWhatsappUrl(config.whatsappNumber, msg), '_blank', 'noopener,noreferrer');
   };
 
@@ -206,7 +209,7 @@ export function ProductShowcaseView({
                         }`}
                       />
                       {item.stockAvailable !== null && item.stockAvailable > 0
-                        ? `${item.stockAvailable} disponibles · ${item.status}`
+                        ? `${item.stockAvailable} ${item.stockAvailable === 1 ? 'disponible' : 'disponibles'} · ${item.status}`
                         : item.stockLabel || item.status}
                     </span>
                     {item.accentTag && (
@@ -244,7 +247,7 @@ export function ProductShowcaseView({
                   onClick={(e) => handleQuickWhatsapp(e, item)}
                   className="cta-shimmer inline-flex items-center gap-1 rounded-full bg-[#1D1D1F] px-3.5 py-1.5 text-xs font-medium text-white transition-transform duration-300 hover:scale-[1.04] hover:bg-black"
                 >
-                  Pedir
+                  {division === 'aprende' ? 'Horarios' : item.stockAvailable === null ? 'Consultar' : 'Pedir'}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </button>
               </div>

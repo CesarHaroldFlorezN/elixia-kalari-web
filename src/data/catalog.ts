@@ -58,7 +58,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "priceNote": "entrega inmediata",
     "status": "Disponible",
     "stockAvailable": 1,
-    "stockLabel": "1 disponibles",
+    "stockLabel": "1 disponible",
     "accentTag": "Stock en tienda",
     "includes": [
       "1 pieza artesanal de madera lista para entrega",
@@ -80,7 +80,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "priceNote": "entrega inmediata",
     "status": "Disponible",
     "stockAvailable": 1,
-    "stockLabel": "1 disponibles",
+    "stockLabel": "1 disponible",
     "accentTag": "Stock en tienda",
     "includes": [
       "1 pieza artesanal de madera lista para entrega",
@@ -101,7 +101,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "priceNote": "desde (cotizable)",
     "status": "Próximamente",
     "stockAvailable": null,
-    "stockLabel": "Próximamente",
+    "stockLabel": "Previa coordinación · Consultar horarios",
     "accentTag": "Con luces LED",
     "includes": [
       "Integración segura de luces LED cálidas",
@@ -156,6 +156,49 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "images": []
   },
   {
+    "id": "kd-insumos-kit",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Kit de Insumos para Flores Gigantes",
+    "subtitle": "Materiales base seleccionados para elaborar tus propias flores y arreglos.",
+    "price": 85,
+    "priceNote": "por kit",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
+    "accentTag": "Insumos",
+    "includes": [
+      "Láminas base para pétalos y hojas",
+      "Tallos flexibles y cinta floral"
+    ],
+    "excludes": [
+      "Herramientas eléctricas",
+      "Clase guiada"
+    ],
+    "images": []
+  },
+  {
+    "id": "kd-insumos-bases",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Bases con Maceta / Cemento y Tallos",
+    "subtitle": "Bases estructurales para 3, 5 y 7 flores gigantes + follaje de base.",
+    "price": 45,
+    "priceNote": "desde",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
+    "accentTag": "Venta directa",
+    "includes": [
+      "Bases de cemento o maceta con tallos para 3, 5 o 7 flores",
+      "Opción de follaje decorativo de base"
+    ],
+    "excludes": [
+      "Flores gigantes terminadas"
+    ],
+    "images": []
+  },
+  {
     "id": "ek-noni",
     "division": "elixia",
     "name": "Zumo de Noni Artesanal",
@@ -183,8 +226,8 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "price": 60,
     "priceNote": "por sesión",
     "status": "Disponible",
-    "stockAvailable": 5,
-    "stockLabel": "5 disponibles",
+    "stockAvailable": null,
+    "stockLabel": "Previa coordinación · Consultar horarios",
     "accentTag": "Presencial o Virtual",
     "includes": [
       "Sesión práctica 1 a 1 o grupo reducido",
@@ -196,6 +239,27 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "images": []
   },
   {
+    "id": "ka-finanzas-sistemas",
+    "division": "aprende",
+    "name": "Asesoría en Administración, Finanzas y Sistemas",
+    "subtitle": "Reforzamiento universitario, modelamiento financiero, SQL y programación.",
+    "price": 60,
+    "priceNote": "por sesión",
+    "status": "Disponible",
+    "stockAvailable": null,
+    "stockLabel": "Previa coordinación · Consultar horarios",
+    "accentTag": "Asesoría directa",
+    "includes": [
+      "Explicación clara paso a paso",
+      "Resolución guiada de ejercicios y proyectos",
+      "Modalidad presencial en Jr. Pardo 330 o virtual"
+    ],
+    "excludes": [
+      "Suplantación en exámenes (solo formación ética)"
+    ],
+    "images": []
+  },
+  {
     "id": "ka-taller-flores",
     "division": "aprende",
     "name": "Taller Práctico de Flores Gigantes",
@@ -203,8 +267,8 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "price": 120,
     "priceNote": "por taller",
     "status": "Disponible",
-    "stockAvailable": 6,
-    "stockLabel": "6 disponibles",
+    "stockAvailable": null,
+    "stockLabel": "Previa coordinación · Consultar horarios",
     "accentTag": "Taller presencial",
     "includes": [
       "Sesión guiada en Jr. Pardo 330",

@@ -440,7 +440,7 @@ export function HomeView({
                       }`}
                     />
                     {item.stockAvailable !== null && item.stockAvailable > 0
-                      ? `${item.stockAvailable} disponibles`
+                      ? `${item.stockAvailable} ${item.stockAvailable === 1 ? 'disponible' : 'disponibles'}`
                       : item.stockLabel}
                   </span>
                   <span className="text-sm font-semibold text-[#1D1D1F]">{formatPEN(item.price)}</span>
