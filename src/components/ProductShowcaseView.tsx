@@ -29,11 +29,11 @@ interface ProductShowcaseViewProps {
 
 const DECOR_SEGMENTS: { id: DecorSubcategory; label: string; icon: typeof Sparkles }[] = [
   { id: 'todos', label: 'Todo', icon: Sparkles },
-  { id: 'flores-plantas', label: 'Flores y Plantas', icon: Flower2 },
+  { id: 'flores-plantas', label: 'Arreglos Armados', icon: Flower2 },
+  { id: 'insumos', label: 'Individual / Insumos', icon: Package },
   { id: 'madera', label: 'Artículos de Madera', icon: Armchair },
   { id: 'iluminacion', label: 'Electricidad y Luces', icon: Lightbulb },
   { id: 'disfraces', label: 'Disfraces', icon: Shirt },
-  { id: 'insumos', label: 'Insumos', icon: Package },
 ];
 
 export function ProductShowcaseView({

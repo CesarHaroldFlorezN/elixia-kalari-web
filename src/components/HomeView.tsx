@@ -94,9 +94,9 @@ export function HomeView({
       glow: 'rgba(154, 59, 75, 0.13)',
     },
     {
-      title: 'Insumos y Materiales',
+      title: 'Individual e Insumos',
       brand: 'Kalari Decor',
-      subtitle: 'Flores sueltas, bases de cemento o maceta, tallos y follaje.',
+      subtitle: 'Lirios, rosas, hortensias y girasoles sueltos (unidad o docena), bases y follaje.',
       icon: Package,
       action: () => onNavigate('decor', 'insumos'),
       accent: '#5B5549',
