@@ -33,24 +33,18 @@ export function ProductModal({
   const [zoomed, setZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
 
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef({ down: false, startX: 0, startScroll: 0, moved: false });
+  // Swipe táctil simple en celular/tablet (sin scroll-snap conflictivo)
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const totalPhotos = item?.images.length ?? 0;
   const hasMultiplePhotos = totalPhotos > 1;
 
-  const scrollToPhoto = (idx: number, smooth?: boolean) => {
+  const selectPhoto = (idx: number) => {
     if (!item || totalPhotos === 0) return;
     const clamped = ((idx % totalPhotos) + totalPhotos) % totalPhotos;
-    // Solo animar deslizamiento si es 1 paso adyacente y NO estamos en Lightbox; saltos a miniaturas o vuelta 6->1 son inmediatos
-    const isAdjacentStep = Math.abs(clamped - activePhoto) === 1;
-    const useSmooth = smooth ?? (isAdjacentStep && !lightboxOpen);
     setActivePhoto(clamped);
     setZoomed(false);
-    const el = trackRef.current;
-    if (el) {
-      el.scrollTo({ left: clamped * el.clientWidth, behavior: useSmooth ? 'smooth' : 'auto' });
-    }
+    setZoomOrigin({ x: 50, y: 50 });
   };
 
   useEffect(() => {
@@ -59,12 +53,6 @@ export function ProductModal({
     setActivePhoto(safeStart);
     setLightboxOpen(false);
     setZoomed(false);
-    requestAnimationFrame(() => {
-      const el = trackRef.current;
-      if (el) {
-        el.scrollTo({ left: safeStart * el.clientWidth, behavior: 'auto' });
-      }
-    });
   }, [item?.id, initialPhotoIndex]);
 
   useEffect(() => {
@@ -80,10 +68,10 @@ export function ProductModal({
         return;
       }
       if (hasMultiplePhotos && e.key === 'ArrowRight') {
-        scrollToPhoto(activePhoto + 1);
+        selectPhoto(activePhoto + 1);
       }
       if (hasMultiplePhotos && e.key === 'ArrowLeft') {
-        scrollToPhoto(activePhoto - 1);
+        selectPhoto(activePhoto - 1);
       }
       if (lightboxOpen && (e.key === '+' || e.key === '=')) {
         setZoomed(true);
@@ -100,52 +88,26 @@ export function ProductModal({
 
   const divStyle = DIVISION_STYLES[item.division];
 
-  const handleScroll = () => {
-    const el = trackRef.current;
-    if (!el || el.clientWidth <= 0) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    if (idx !== activePhoto && idx >= 0 && idx < totalPhotos) {
-      setActivePhoto(idx);
-    }
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!hasMultiplePhotos || zoomed) return;
+    const t = e.touches[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
   };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || !trackRef.current) return;
-    dragRef.current = {
-      down: true,
-      startX: e.clientX,
-      startScroll: trackRef.current.scrollLeft,
-      moved: false,
-    };
-    if (hasMultiplePhotos) {
-      trackRef.current.classList.add('is-dragging');
-    }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = trackRef.current;
-    if (!dragRef.current.down || !el || !hasMultiplePhotos) return;
-    const delta = e.clientX - dragRef.current.startX;
-    if (Math.abs(delta) > 8) {
-      dragRef.current.moved = true;
-    }
-    el.scrollLeft = dragRef.current.startScroll - delta;
-  };
-
-  const finishMouseDrag = () => {
-    const el = trackRef.current;
-    if (!dragRef.current.down || !el) return;
-    const wasMoved = dragRef.current.moved;
-    dragRef.current.down = false;
-    el.classList.remove('is-dragging');
-    if (wasMoved && hasMultiplePhotos) {
-      const nearest = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-      scrollToPhoto(nearest, true);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!hasMultiplePhotos || zoomed || !touchStartRef.current) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      selectPhoto(dx < 0 ? activePhoto + 1 : activePhoto - 1);
     }
   };
 
   const handleOpenLightbox = () => {
-    if (totalPhotos === 0 || dragRef.current.moved) return;
+    if (totalPhotos === 0) return;
     setZoomed(false);
     setZoomOrigin({ x: 50, y: 50 });
     setLightboxOpen(true);
@@ -203,36 +165,27 @@ export function ProductModal({
           </button>
 
           <div className="grid md:grid-cols-12">
-            {/* ==================== GALERÍA EDITORIAL COMPLETA (SIN RECORTAR + CLICK PARA AMPLIAR) ==================== */}
+            {/* ==================== GALERÍA EDITORIAL INSTANTÁNEA (SIN RECORTES NI DESPLAZAMIENTO) ==================== */}
             <div className="bg-[#F6F5F2] p-5 sm:p-6 md:col-span-7 md:flex md:flex-col md:justify-between">
-              <div className="group/stage relative overflow-hidden rounded-2xl bg-[#EFECE6]">
+              <div
+                className="group/stage relative overflow-hidden rounded-2xl bg-[#EFECE6]"
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+              >
                 {totalPhotos > 0 ? (
                   <div
-                    ref={trackRef}
-                    onScroll={handleScroll}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={finishMouseDrag}
-                    onMouseLeave={finishMouseDrag}
-                    className="gallery-snap h-[370px] w-full sm:h-[460px] md:h-[510px]"
+                    onClick={handleOpenLightbox}
+                    title="Haz clic para ampliar a pantalla completa y hacer zoom"
+                    className="flex h-[370px] w-full cursor-zoom-in items-center justify-center p-3 sm:h-[460px] sm:p-4 md:h-[510px]"
                   >
-                    {item.images.map((src, idx) => (
-                      <div
-                        key={`${src}-${idx}`}
-                        onClick={handleOpenLightbox}
-                        title="Haz clic para ampliar a pantalla completa y hacer zoom"
-                        className="gallery-slide flex h-full w-full cursor-zoom-in items-center justify-center p-3 sm:p-4"
-                      >
-                        <img
-                          src={src}
-                          alt={`${item.name} — ángulo ${idx + 1} de ${totalPhotos}`}
-                          draggable={false}
-                          loading={idx === activePhoto ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className="max-h-full max-w-full select-none rounded-xl object-contain shadow-xs transition-transform duration-300 group-hover/stage:scale-[1.015]"
-                        />
-                      </div>
-                    ))}
+                    <img
+                      key={`${item.id}-${activePhoto}`}
+                      src={item.images[activePhoto]}
+                      alt={`${item.name} — ángulo ${activePhoto + 1} de ${totalPhotos}`}
+                      draggable={false}
+                      decoding="async"
+                      className="photo-fade-in max-h-full max-w-full select-none rounded-xl object-contain shadow-xs transition-transform duration-300 group-hover/stage:scale-[1.015]"
+                    />
                   </div>
                 ) : (
                   <ProductVisual
@@ -254,8 +207,7 @@ export function ProductModal({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setZoomed(false);
-                        setLightboxOpen(true);
+                        handleOpenLightbox();
                       }}
                       className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/94 px-3 py-1.5 text-[11px] font-semibold text-[#1D1D1F] shadow-sm ring-1 ring-black/10 transition-transform hover:scale-105 hover:bg-white"
                       aria-label="Ampliar foto a pantalla completa"
@@ -272,7 +224,7 @@ export function ProductModal({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        scrollToPhoto(activePhoto - 1);
+                        selectPhoto(activePhoto - 1);
                       }}
                       className="absolute top-1/2 left-3 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/94 text-[#1D1D1F] shadow-md transition-transform hover:scale-105 hover:bg-white"
                       aria-label="Ángulo anterior"
@@ -283,7 +235,7 @@ export function ProductModal({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        scrollToPhoto(activePhoto + 1);
+                        selectPhoto(activePhoto + 1);
                       }}
                       className="absolute top-1/2 right-3 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/94 text-[#1D1D1F] shadow-md transition-transform hover:scale-105 hover:bg-white"
                       aria-label="Ángulo siguiente"
@@ -291,7 +243,7 @@ export function ProductModal({
                       <ChevronRight className="h-4 w-4" />
                     </button>
 
-                    {/* Puntos indicadores */}
+                    {/* Puntos indicadores con cambio directo */}
                     <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center">
                       <div className="flex items-center gap-1.5 rounded-full bg-black/42 px-2.5 py-1">
                         {item.images.map((_, idx) => (
@@ -301,9 +253,9 @@ export function ProductModal({
                             aria-label={`Ir al ángulo ${idx + 1}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              scrollToPhoto(idx, false);
+                              selectPhoto(idx);
                             }}
-                            className={`h-1.5 rounded-full transition-all duration-200 ${
+                            className={`h-1.5 rounded-full transition-all duration-150 ${
                               activePhoto === idx ? 'w-5 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/85'
                             }`}
                           />
@@ -314,7 +266,7 @@ export function ProductModal({
                 )}
               </div>
 
-              {/* Tira de miniaturas completas (estilo Apple Store / West Elm) */}
+              {/* Tira de miniaturas completas con cambio 100% inmediato */}
               {totalPhotos > 0 && (
                 <div className="mt-4 space-y-2">
                   <p className="flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-[#6E6E73]">
@@ -327,10 +279,10 @@ export function ProductModal({
                         <button
                           key={`${src}-${idx}`}
                           type="button"
-                          onClick={() => scrollToPhoto(idx, false)}
-                          className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1 transition-transform duration-200 ${
+                          onClick={() => selectPhoto(idx)}
+                          className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1 transition-all duration-150 ${
                             activePhoto === idx
-                              ? 'scale-105 border-[#1D1D1F] shadow-xs'
+                              ? 'border-[#1D1D1F] opacity-100 shadow-xs'
                               : 'border-transparent opacity-65 hover:opacity-100'
                           }`}
                         >
@@ -458,6 +410,8 @@ export function ProductModal({
             setLightboxOpen(false);
             setZoomed(false);
           }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           role="dialog"
           aria-modal="true"
           aria-label={`Vista ampliada de ${item.name}`}
@@ -504,7 +458,7 @@ export function ProductModal({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  scrollToPhoto(activePhoto - 1);
+                  selectPhoto(activePhoto - 1);
                 }}
                 aria-label="Foto anterior"
                 className="absolute left-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/14 text-white backdrop-blur-xs transition-colors hover:bg-white/28 sm:left-4"
@@ -521,6 +475,7 @@ export function ProductModal({
               }`}
             >
               <img
+                key={`lb-${item.id}-${activePhoto}`}
                 src={item.images[activePhoto]}
                 alt={`${item.name} — vista completa ${activePhoto + 1}`}
                 draggable={false}
@@ -528,7 +483,7 @@ export function ProductModal({
                   transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                   transform: zoomed ? 'scale(2.2)' : 'scale(1)',
                 }}
-                className="max-h-[78vh] max-w-[90vw] select-none object-contain transition-transform duration-300 ease-out"
+                className="photo-fade-in max-h-[78vh] max-w-[90vw] select-none object-contain transition-transform duration-300 ease-out"
               />
             </div>
 
@@ -537,7 +492,7 @@ export function ProductModal({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  scrollToPhoto(activePhoto + 1);
+                  selectPhoto(activePhoto + 1);
                 }}
                 aria-label="Foto siguiente"
                 className="absolute right-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/14 text-white backdrop-blur-xs transition-colors hover:bg-white/28 sm:right-4"
@@ -547,7 +502,7 @@ export function ProductModal({
             )}
           </div>
 
-          {/* Miniaturas inferiores en pantalla completa */}
+          {/* Miniaturas inferiores en pantalla completa (cambio 100% inmediato) */}
           {hasMultiplePhotos ? (
             <div
               className="flex max-w-full gap-2 overflow-x-auto pb-1"
@@ -557,10 +512,10 @@ export function ProductModal({
                 <button
                   key={`${src}-${idx}`}
                   type="button"
-                  onClick={() => scrollToPhoto(idx, false)}
+                  onClick={() => selectPhoto(idx)}
                   className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white/10 p-0.5 transition-all ${
                     activePhoto === idx
-                      ? 'scale-105 border-white opacity-100'
+                      ? 'border-white opacity-100'
                       : 'border-transparent opacity-55 hover:opacity-90'
                   }`}
                 >

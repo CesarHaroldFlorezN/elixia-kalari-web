@@ -92,7 +92,10 @@ export function ProductVisual({
     onActiveIndexChange?.(clamped);
     const el = trackRef.current;
     if (el) {
-      el.scrollTo({ left: clamped * el.clientWidth, behavior: useSmooth ? 'smooth' : 'auto' });
+      el.scrollTo({
+        left: clamped * el.clientWidth,
+        behavior: useSmooth ? 'smooth' : 'instant',
+      });
     }
   };
 

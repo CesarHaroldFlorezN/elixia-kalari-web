@@ -90,17 +90,15 @@
 
 @keyframes photoCrossFade {
   from {
-    opacity: 0;
-    transform: scale(1.02);
+    opacity: 0.35;
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
 .photo-fade-in {
-  animation: photoCrossFade 0.3s var(--ease-cinematic) both;
+  animation: photoCrossFade 0.16s ease-out both;
 }
 
 /* ==================== 4. HERO SHOWCASE + BRILLO DIAGONAL (SIN BLUR PESADO) ==================== */
@@ -199,7 +197,6 @@
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
