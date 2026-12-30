@@ -76,7 +76,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "subcategory": "madera",
     "name": "Mobiliario Decorativo de Madera — Edición Especial",
     "subtitle": "Pieza artesanal llamativa en madera (silla / banca / columpio).",
-    "price": 600,
+    "price": 800,
     "priceNote": "entrega inmediata",
     "status": "Disponible",
     "stockAvailable": 1,
@@ -100,7 +100,7 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "subcategory": "madera",
     "name": "Silla / Banca Decorativa de Madera — Modelo Clásico",
     "subtitle": "Diseño llamativo en madera ideal para terrazas, fotos y locales.",
-    "price": 400,
+    "price": 600,
     "priceNote": "entrega inmediata",
     "status": "Disponible",
     "stockAvailable": 1,
@@ -371,11 +371,10 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     ],
     "images": [
       "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/07-toma-de-escala-real-con-persona-e-myamt2v7.webp",
-      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/05-plano-macro-myamt3pa.webp",
-      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/04-vista-trasera-myamt4by.webp",
-      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/03-vista-de-lateral-myamt4ql.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/01-toma-frontal-myamt5nn.webp",
       "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/02-toma-principal-en-ngulo-3_4-myamt56p.webp",
-      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/01-toma-frontal-myamt5nn.webp"
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/03-vista-de-lateral-myamt4ql.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/05-plano-macro-myamt3pa.webp"
     ]
   },
   {

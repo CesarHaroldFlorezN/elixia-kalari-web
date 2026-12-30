@@ -85,13 +85,14 @@ export function ProductVisual({
   const totalPhotos = item.images.length;
   const canSwipeInCard = interactiveGallery && totalPhotos > 1;
 
-  const goToSlide = (targetIdx: number) => {
+  const goToSlide = (targetIdx: number, instant = false) => {
     const clamped = Math.max(0, Math.min(totalPhotos - 1, targetIdx));
+    const useSmooth = !instant && Math.abs(clamped - activeIdx) === 1;
     setActiveIdx(clamped);
     onActiveIndexChange?.(clamped);
     const el = trackRef.current;
     if (el) {
-      el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
+      el.scrollTo({ left: clamped * el.clientWidth, behavior: useSmooth ? 'smooth' : 'auto' });
     }
   };
 
@@ -220,7 +221,7 @@ export function ProductVisual({
                 key={idx}
                 type="button"
                 aria-label={`Ver ángulo ${idx + 1}`}
-                onClick={() => goToSlide(idx)}
+                onClick={() => goToSlide(idx, true)}
                 className={`h-1.5 rounded-full transition-all duration-200 ${
                   idx === activeIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/85'
                 }`}

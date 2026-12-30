@@ -39,14 +39,17 @@ export function ProductModal({
   const totalPhotos = item?.images.length ?? 0;
   const hasMultiplePhotos = totalPhotos > 1;
 
-  const scrollToPhoto = (idx: number, smooth = true) => {
+  const scrollToPhoto = (idx: number, smooth?: boolean) => {
     if (!item || totalPhotos === 0) return;
     const clamped = ((idx % totalPhotos) + totalPhotos) % totalPhotos;
+    // Solo animar deslizamiento si es 1 paso adyacente y NO estamos en Lightbox; saltos a miniaturas o vuelta 6->1 son inmediatos
+    const isAdjacentStep = Math.abs(clamped - activePhoto) === 1;
+    const useSmooth = smooth ?? (isAdjacentStep && !lightboxOpen);
     setActivePhoto(clamped);
     setZoomed(false);
     const el = trackRef.current;
     if (el) {
-      el.scrollTo({ left: clamped * el.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+      el.scrollTo({ left: clamped * el.clientWidth, behavior: useSmooth ? 'smooth' : 'auto' });
     }
   };
 
@@ -298,7 +301,7 @@ export function ProductModal({
                             aria-label={`Ir al ángulo ${idx + 1}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              scrollToPhoto(idx);
+                              scrollToPhoto(idx, false);
                             }}
                             className={`h-1.5 rounded-full transition-all duration-200 ${
                               activePhoto === idx ? 'w-5 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/85'
@@ -324,7 +327,7 @@ export function ProductModal({
                         <button
                           key={`${src}-${idx}`}
                           type="button"
-                          onClick={() => scrollToPhoto(idx)}
+                          onClick={() => scrollToPhoto(idx, false)}
                           className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1 transition-transform duration-200 ${
                             activePhoto === idx
                               ? 'scale-105 border-[#1D1D1F] shadow-xs'
@@ -554,7 +557,7 @@ export function ProductModal({
                 <button
                   key={`${src}-${idx}`}
                   type="button"
-                  onClick={() => scrollToPhoto(idx)}
+                  onClick={() => scrollToPhoto(idx, false)}
                   className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white/10 p-0.5 transition-all ${
                     activePhoto === idx
                       ? 'scale-105 border-white opacity-100'
