@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   ChevronRight,
   Flower2,
+  Gift,
   IdCard,
   Lightbulb,
   Package,
@@ -27,9 +28,10 @@ interface ProductShowcaseViewProps {
   onOpenTeachingCard?: () => void;
 }
 
-const DECOR_SEGMENTS: { id: DecorSubcategory; label: string; icon: typeof Sparkles }[] = [
+const DECOR_SEGMENTS: { id: DecorSubcategory; label: string; icon: typeof Sparkles; hideWhenEmpty?: boolean }[] = [
   { id: 'todos', label: 'Todo', icon: Sparkles },
-  { id: 'flores-plantas', label: 'Arreglos Armados', icon: Flower2 },
+  { id: 'flores-plantas', label: 'Arreglos de Piso', icon: Flower2 },
+  { id: 'paquetes-eventos', label: 'Sets / Eventos', icon: Gift, hideWhenEmpty: true },
   { id: 'insumos', label: 'Individual / Insumos', icon: Package },
   { id: 'madera', label: 'Artículos de Madera', icon: Armchair },
   { id: 'iluminacion', label: 'Electricidad y Luces', icon: Lightbulb },
@@ -126,7 +128,9 @@ export function ProductShowcaseView({
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               />
-              {DECOR_SEGMENTS.map((seg) => {
+              {DECOR_SEGMENTS.filter(
+                (seg) => !seg.hideWhenEmpty || items.some((i) => i.subcategory === seg.id),
+              ).map((seg) => {
                 const Icon = seg.icon;
                 const active = decorFilter === seg.id;
                 return (

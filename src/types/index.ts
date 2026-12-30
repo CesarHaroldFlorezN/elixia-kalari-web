@@ -3,6 +3,7 @@ export type BrandDivision = 'elixia' | 'decor' | 'aprende';
 export type DecorSubcategory =
   | 'todos'
   | 'flores-plantas'
+  | 'paquetes-eventos'
   | 'madera'
   | 'iluminacion'
   | 'disfraces'

@@ -58,9 +58,9 @@ export function HomeView({
     glow: string;
   }[] = [
     {
-      title: 'Flores y Plantas Gigantes',
+      title: 'Arreglos de Piso Gigantes',
       brand: 'Kalari Decor',
-      subtitle: 'Paquetes artesanales de lirios, girasoles, rosas y follaje escénico.',
+      subtitle: 'Arreglos de piso artesanales de lirios, girasoles, rosas, magnolias y follaje escénico.',
       icon: Flower2,
       action: () => onNavigate('decor', 'flores-plantas'),
       accent: '#8E3E35',

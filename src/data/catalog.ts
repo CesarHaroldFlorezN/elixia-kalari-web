@@ -3,13 +3,35 @@ import type { PublicCatalogItem } from '../types';
 // Generado automáticamente desde Kalari Control (SOLO productos publicados; CERO costos ni recetas privadas)
 export const PUBLIC_CATALOG: PublicCatalogItem[] = [
   {
+    "id": "kd-1798585208626",
+    "division": "decor",
+    "subcategory": "flores-plantas",
+    "name": "Arreglo de Piso de 3 Magnolias Gigantes Navideñas (Base Cemento)",
+    "subtitle": "",
+    "price": 120,
+    "priceNote": "por arreglo",
+    "status": "Disponible",
+    "stockAvailable": 1,
+    "stockLabel": "1 disponible",
+    "accentTag": "Arreglo de piso",
+    "includes": [],
+    "excludes": [
+      "Envío fuera de Jr. Pardo 330"
+    ],
+    "images": [
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-flores/01-my9b7a9b.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-flores/02-my9b78sp.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-flores/03-my9b77hy.webp"
+    ]
+  },
+  {
     "id": "kd-lirios-7",
     "division": "decor",
     "subcategory": "flores-plantas",
-    "name": "Paquete 7 Lirios Gigantes (Base Cemento)",
+    "name": "Arreglo de Piso de 7 Lirios Gigantes (Base Cemento)",
     "subtitle": "7 lirios gigantes + base cemento 7 ramas + follaje.",
     "price": 250,
-    "priceNote": "por paquete",
+    "priceNote": "por arreglo",
     "status": "Bajo pedido",
     "stockAvailable": 0,
     "stockLabel": "Bajo pedido",
@@ -29,10 +51,10 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     "id": "kd-girasoles-3",
     "division": "decor",
     "subcategory": "flores-plantas",
-    "name": "Arreglo 3 Girasoles Gigantes (Base Cemento)",
+    "name": "Arreglo de Piso de 3 Girasoles Gigantes (Base Cemento)",
     "subtitle": "3 girasoles gigantes + base cemento 3 ramas + follaje.",
     "price": 150,
-    "priceNote": "por set",
+    "priceNote": "por arreglo",
     "status": "Bajo pedido",
     "stockAvailable": 0,
     "stockLabel": "Bajo pedido",
@@ -280,6 +302,229 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
     ],
     "excludes": [
       "Insumos adicionales"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-lirio",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Lirio Gigante (Individual)",
+    "subtitle": "Flor gigante suelta hecha a mano · Disponible por unidad o docena (12 u.).",
+    "price": 30,
+    "priceNote": "c/u · Docena S/ 245",
+    "status": "Disponible",
+    "stockAvailable": 5,
+    "stockLabel": "5 disponibles",
+    "accentTag": "Unidad o Docena",
+    "includes": [
+      "1 Lirio gigante artesanal (sin tallo/base)",
+      "Precio especial por docena (12 u.): S/ 245"
+    ],
+    "excludes": [
+      "Base de cemento o maceta",
+      "Armado completo de arreglo"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-hortensia",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Hortensia Gigante (Individual)",
+    "subtitle": "Flor gigante suelta hecha a mano · Disponible por unidad o docena (12 u.).",
+    "price": 28,
+    "priceNote": "c/u · Docena S/ 290",
+    "status": "Disponible",
+    "stockAvailable": 1,
+    "stockLabel": "1 disponible",
+    "accentTag": "Unidad o Docena",
+    "includes": [
+      "1 Hortensia gigante artesanal (sin tallo/base)",
+      "Precio especial por docena (12 u.): S/ 290"
+    ],
+    "excludes": [
+      "Base de cemento o maceta",
+      "Armado completo de arreglo"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-rosa",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Rosa Gigante (Individual)",
+    "subtitle": "Flor gigante suelta hecha a mano · Disponible por unidad o docena (12 u.).",
+    "price": 35,
+    "priceNote": "c/u · Docena S/ 375",
+    "status": "Disponible",
+    "stockAvailable": 2,
+    "stockLabel": "2 disponibles",
+    "accentTag": "Unidad o Docena",
+    "includes": [
+      "1 Rosa gigante artesanal (sin tallo/base)",
+      "Precio especial por docena (12 u.): S/ 375"
+    ],
+    "excludes": [
+      "Base de cemento o maceta",
+      "Armado completo de arreglo"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-girasol",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Girasol Gigante (Individual)",
+    "subtitle": "Flor gigante suelta hecha a mano · Disponible por unidad o consulta por docena.",
+    "price": 35,
+    "priceNote": "c/u · Docena a consultar",
+    "status": "Disponible",
+    "stockAvailable": 3,
+    "stockLabel": "3 disponibles",
+    "accentTag": "Unidad o Docena",
+    "includes": [
+      "1 Girasol gigante artesanal (sin tallo/base)",
+      "Descuento especial por volumen / docena"
+    ],
+    "excludes": [
+      "Base de cemento o maceta",
+      "Armado completo de arreglo"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-maceta-3",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Base Maceta + Tallos para 3 Flores",
+    "subtitle": "Maceta con relleno de cemento y 3 ramas estructurales (sin follaje ni flores).",
+    "price": 45,
+    "priceNote": "c/u · Docena S/ 485",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
+    "accentTag": "Base Maceta",
+    "includes": [
+      "1 maceta con cemento + 3 tallos estructurales",
+      "Admite módulo de follaje inferior"
+    ],
+    "excludes": [
+      "Follaje de 12 lirios pequeños",
+      "Flores gigantes"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-maceta-5",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Base Maceta + Tallos para 5 Flores",
+    "subtitle": "Maceta con relleno de cemento y 5 ramas estructurales (sin follaje ni flores).",
+    "price": 60,
+    "priceNote": "c/u · Docena S/ 650",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
+    "accentTag": "Base Maceta",
+    "includes": [
+      "1 maceta con cemento + 5 tallos estructurales",
+      "Admite módulo de follaje inferior"
+    ],
+    "excludes": [
+      "Follaje de 12 lirios pequeños",
+      "Flores gigantes"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-maceta-7",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Base Maceta + Tallos para 7 Flores",
+    "subtitle": "Maceta con relleno de cemento y 7 ramas estructurales (sin follaje ni flores).",
+    "price": 75,
+    "priceNote": "c/u · Docena S/ 820",
+    "status": "Disponible",
+    "stockAvailable": 1,
+    "stockLabel": "1 disponible",
+    "accentTag": "Base Maceta",
+    "includes": [
+      "1 maceta con cemento + 7 tallos estructurales",
+      "Admite módulo de follaje inferior"
+    ],
+    "excludes": [
+      "Follaje de 12 lirios pequeños",
+      "Flores gigantes"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-cemento-3",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Base Solo Cemento + Tallos 3 Flores",
+    "subtitle": "Disco circular compacto de cemento con 3 ramas y hojas integradas en los tallos.",
+    "price": 36,
+    "priceNote": "c/u · Docena S/ 390",
+    "status": "Disponible",
+    "stockAvailable": 2,
+    "stockLabel": "2 disponibles",
+    "accentTag": "Solo Cemento",
+    "includes": [
+      "1 disco circular de cemento + 3 tallos con hojas",
+      "Modelo compacto de 2 niveles"
+    ],
+    "excludes": [
+      "Maceta exterior",
+      "Follaje inferior de 12 lirios",
+      "Flores gigantes"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-cemento-5",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Base Solo Cemento + Tallos 5 Flores",
+    "subtitle": "Disco circular compacto de cemento con 5 ramas y hojas integradas en los tallos.",
+    "price": 45,
+    "priceNote": "c/u · Docena S/ 495",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
+    "accentTag": "Solo Cemento",
+    "includes": [
+      "1 disco circular de cemento + 5 tallos con hojas",
+      "Modelo compacto de 2 niveles"
+    ],
+    "excludes": [
+      "Maceta exterior",
+      "Follaje inferior de 12 lirios",
+      "Flores gigantes"
+    ],
+    "images": []
+  },
+  {
+    "id": "ind-mat-cemento-7",
+    "division": "decor",
+    "subcategory": "insumos",
+    "name": "Base Solo Cemento + Tallos 7 Flores",
+    "subtitle": "Disco circular compacto de cemento con 7 ramas y hojas integradas en los tallos.",
+    "price": 60,
+    "priceNote": "c/u · Docena S/ 660",
+    "status": "Bajo pedido",
+    "stockAvailable": 0,
+    "stockLabel": "Bajo pedido",
+    "accentTag": "Solo Cemento",
+    "includes": [
+      "1 disco circular de cemento + 7 tallos con hojas",
+      "Modelo compacto de 2 niveles"
+    ],
+    "excludes": [
+      "Maceta exterior",
+      "Follaje inferior de 12 lirios",
+      "Flores gigantes"
     ],
     "images": []
   }
