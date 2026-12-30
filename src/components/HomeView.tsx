@@ -426,7 +426,7 @@ export function HomeView({
             >
               <ProductVisual
                 item={item}
-                className="aspect-[4/3] w-full"
+                className="aspect-[4/5] w-full"
                 interactiveGallery
                 onActiveIndexChange={(pIdx) => {
                   featuredPhotoIdxRef.current[item.id] = pIdx;

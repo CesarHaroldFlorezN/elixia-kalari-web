@@ -186,7 +186,7 @@ export function ProductShowcaseView({
               <div>
                 <ProductVisual
                   item={item}
-                  className="aspect-[4/3] w-full"
+                  className="aspect-[4/5] w-full"
                   interactiveGallery
                   priority={idx < 3}
                   onActiveIndexChange={(pIdx) => {

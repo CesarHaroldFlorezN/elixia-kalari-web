@@ -369,7 +369,14 @@ export const PUBLIC_CATALOG: PublicCatalogItem[] = [
       "Base de cemento o maceta",
       "Armado completo de arreglo"
     ],
-    "images": []
+    "images": [
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/07-toma-de-escala-real-con-persona-e-myamt2v7.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/05-plano-macro-myamt3pa.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/04-vista-trasera-myamt4by.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/03-vista-de-lateral-myamt4ql.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/02-toma-principal-en-ngulo-3_4-myamt56p.webp",
+      "https://wmmtdffzismkxtsqcyue.supabase.co/storage/v1/object/public/product-photos/decor-insumos/01-toma-frontal-myamt5nn.webp"
+    ]
   },
   {
     "id": "ind-mat-girasol",

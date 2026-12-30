@@ -37,11 +37,11 @@ function OptimizedImage({
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#ECECEF]">
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#F4F3EF] p-2.5 sm:p-3">
       {!loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#F2F2F5] via-[#E8E8ED] to-[#F2F2F5]"
+          className="absolute inset-0 bg-gradient-to-br from-[#F6F5F2] via-[#ECEAE4] to-[#F6F5F2]"
         />
       )}
       <img
@@ -53,7 +53,7 @@ function OptimizedImage({
         fetchPriority={priority ? 'high' : 'auto'}
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
-        className={`h-full w-full select-none object-cover transition-opacity duration-300 ${
+        className={`h-full w-full select-none rounded-xl object-contain transition-opacity duration-300 ${
           loaded ? 'opacity-100' : 'opacity-0'
         } ${className ?? ''}`}
       />
@@ -64,7 +64,7 @@ function OptimizedImage({
 export function ProductVisual({
   item,
   imageIndex = 0,
-  className = 'aspect-[4/3] w-full',
+  className = 'aspect-[4/5] w-full',
   showPhotoCountBadge = true,
   interactiveGallery = false,
   priority = false,
@@ -148,7 +148,7 @@ export function ProductVisual({
   if (canSwipeInCard) {
     return (
       <div
-        className={`group/gallery relative overflow-hidden bg-[#ECECEF] ${className}`}
+        className={`group/gallery relative overflow-hidden bg-[#F4F3EF] ${className}`}
         onClickCapture={(e) => {
           if (suppressClickRef.current) {
             e.preventDefault();
@@ -236,12 +236,12 @@ export function ProductVisual({
   const activeSrc = item.images[imageIndex];
   if (activeSrc) {
     return (
-      <div className={`relative overflow-hidden bg-[#ECECEF] ${className}`}>
+      <div className={`relative overflow-hidden bg-[#F4F3EF] ${className}`}>
         <OptimizedImage
           src={activeSrc}
           alt={item.name}
           priority={priority}
-          className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className="transition-transform duration-300 ease-out group-hover:scale-[1.025]"
         />
         {showPhotoCountBadge && totalPhotos > 1 && (
           <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white">
